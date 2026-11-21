@@ -40,8 +40,7 @@ template <Arithmetic T>
 template <Arithmetic U>
 auto constexpr point<T>::dot(point<U> const& p) const -> f64
 {
-    return (static_cast<f64>(X) * static_cast<f64>(p.X))
-        + (static_cast<f64>(Y) * static_cast<f64>(p.Y));
+    return (static_cast<f64>(X) * static_cast<f64>(p.X)) + (static_cast<f64>(Y) * static_cast<f64>(p.Y));
 }
 
 template <Arithmetic T>
@@ -52,9 +51,15 @@ auto constexpr point<T>::cross(point<U> const& p) const -> f64
 }
 
 template <Arithmetic T>
+auto constexpr point<T>::length_squared() const -> f64
+{
+    return dot(*this);
+}
+
+template <Arithmetic T>
 inline auto point<T>::length() const -> f64
 {
-    return std::sqrt((static_cast<f64>(X) * static_cast<f64>(X)) + (static_cast<f64>(Y) * static_cast<f64>(Y)));
+    return std::sqrt(length_squared());
 }
 
 template <Arithmetic T>

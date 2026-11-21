@@ -37,6 +37,7 @@ public:
     auto constexpr cross(point<U> const& p) const -> f64;
 
     auto length() const -> f64;
+    auto constexpr length_squared() const -> f64;
     auto distance_to(point const& p) const -> f64;
 
     auto angle_to(point const& p) const -> degree_d;
