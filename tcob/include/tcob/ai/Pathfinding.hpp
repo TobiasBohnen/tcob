@@ -28,9 +28,9 @@ concept PathGrid =
 
 ////////////////////////////////////////////////////////////
 
-static constexpr u64     IMPASSABLE_COST {std::numeric_limits<u64>::max()};
-static constexpr point_i INVALID_DIR {-2, -2};
-static constexpr point_i INVALID_POS {-1, -1};
+inline constexpr u64     IMPASSABLE_COST {std::numeric_limits<u64>::max()};
+inline constexpr point_i INVALID_DIR {-2, -2};
+inline constexpr point_i INVALID_POS {-1, -1};
 
 enum class heuristic : u8 {
     Euclidean,

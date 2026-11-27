@@ -50,8 +50,8 @@ using vec4  = std::array<f32, 4>;
 using mat3 = std::array<f32, 3 * 3>;
 using mat4 = std::array<f32, 4 * 4>;
 
-f64 constexpr TAU {std::numbers::pi * 2};
-f32 constexpr TAU_F {std::numbers::pi_v<f32> * 2};
+inline constexpr f64 TAU {std::numbers::pi * 2};
+inline constexpr f32 TAU_F {std::numbers::pi_v<f32> * 2};
 
 using clock        = std::chrono::steady_clock;
 using milliseconds = std::chrono::duration<f64, std::milli>;
@@ -67,7 +67,7 @@ using utf8_string_view = std::string_view; // TODO: create real utf-8 string_vie
 using path = utf8_string;
 
 using uid = i64;
-static constexpr uid INVALID_ID {-1};
+inline constexpr uid INVALID_ID {-1};
 
 namespace io {
     class istream;
