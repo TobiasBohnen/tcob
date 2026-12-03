@@ -7,7 +7,6 @@
 #include "tcob/tcob_config.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <functional>
 #include <type_traits>
 #include <utility>
@@ -47,10 +46,15 @@ namespace helper {
     }
 
     template <typename T>
-    auto constexpr lerp(T from, T to, f64 step) -> T
+    auto constexpr lerp(T const& from, T const& to, f64 step) -> T
     {
         if constexpr (Arithmetic<T>) {
-            return static_cast<T>(std::lerp(static_cast<f64>(from), static_cast<f64>(to), step));
+            using C = std::conditional_t<std::is_same_v<T, f32>, f32, f64>;
+            auto const a {static_cast<C>(from)};
+            auto const b {static_cast<C>(to)};
+            auto const s {static_cast<C>(step)};
+            auto const d {b - a};
+            return static_cast<T>(s < C {0.5} ? a + (s * d) : b - ((C {1} - s) * d));
         } else if constexpr (requires { T::Lerp(from, to, step); }) {
             return T::Lerp(from, to, step);
         } else if constexpr (Container<T>) {

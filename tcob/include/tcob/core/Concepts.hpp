@@ -93,7 +93,7 @@ concept Serializable =
     };
 
 template <typename T>
-concept Map = requires(T a, typename T::key_type k, typename T::mapped_type v) {
+concept Map = requires(T a, T::key_type k, T::mapped_type v) {
     typename T::key_type;
     typename T::mapped_type;
     { a.clear() };
@@ -103,7 +103,7 @@ concept Map = requires(T a, typename T::key_type k, typename T::mapped_type v) {
 };
 
 template <typename T>
-concept Set = requires(T a, typename T::key_type key) {
+concept Set = requires(T a, T::key_type key) {
     typename T::key_type;
     { a.insert(key) };
     { a.clear() };
@@ -120,7 +120,7 @@ concept NotStringLikePOD = POD<T> && !StringLike<T> && !std::is_same_v<T, std::s
 
 template <typename T>
 concept Container =
-    requires(T& container, typename T::value_type& value) {
+    requires(T& container, T::value_type& value) {
         typename T::value_type;
 
         { container.push_back(value) };
