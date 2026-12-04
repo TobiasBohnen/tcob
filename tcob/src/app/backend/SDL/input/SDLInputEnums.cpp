@@ -660,6 +660,7 @@ auto convert_enum(SDL_Scancode code) -> scan_code
     case SDL_SCANCODE_CALL:
     case SDL_SCANCODE_ENDCALL:
     case SDL_SCANCODE_COUNT:                break;
+    case SDL_SCANCODE_FRONT:                break;
     }
     return scan_code::UNKNOWN;
 }
