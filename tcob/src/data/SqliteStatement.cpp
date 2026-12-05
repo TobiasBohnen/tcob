@@ -110,9 +110,9 @@ insert_statement::insert_statement(database_view db, mode mode, utf8_string cons
 
     string modeStr;
     switch (mode) {
-    case Normal:  modeStr = " "; break;
-    case Ignore:  modeStr = " OR IGNORE "; break;
-    case Replace: modeStr = " OR REPLACE "; break;
+    case mode::Normal:  modeStr = " "; break;
+    case mode::Ignore:  modeStr = " OR IGNORE "; break;
+    case mode::Replace: modeStr = " OR REPLACE "; break;
     }
 
     // create query

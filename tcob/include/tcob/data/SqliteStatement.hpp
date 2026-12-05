@@ -58,7 +58,7 @@ public:
     auto operator() [[nodiscard]] (auto&&... params);
 
     template <typename T>
-    auto exec [[nodiscard]] (auto&&... params) -> std::vector<T>;
+    auto exec [[nodiscard]](auto&&... params) -> std::vector<T>;
 
     template <typename T>
     auto where(T const& cond) -> select_statement&;
@@ -133,7 +133,7 @@ private:
 
 class TCOB_API insert_statement final : public statement {
 public:
-    enum mode : u8 {
+    enum class mode : u8 {
         Normal,
         Ignore,
         Replace
