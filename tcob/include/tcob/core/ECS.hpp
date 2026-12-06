@@ -372,9 +372,7 @@ private:
             }
             if (hasAnyExcluded) { continue; }
 
-            f(
-                make_entity(idx, _generations[idx]),
-                static_cast<detail::component_pool<Ts>*>(req_pools[Is])->get(idx)...);
+            f(make_entity(idx, _generations[idx]), static_cast<detail::component_pool<Ts>*>(req_pools[Is])->get(idx)...);
         }
     }
 
