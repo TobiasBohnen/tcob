@@ -10,7 +10,6 @@
 #include <bit>
 #include <cassert>
 #include <cstddef>
-#include <cstring>
 #include <ios>
 #include <iterator>
 #include <optional>
@@ -45,6 +44,25 @@ static auto to_u16(std::span<std::byte const> data, usize start) -> u16
 static auto to_u8(std::span<std::byte const> data, usize start) -> u8
 {
     return static_cast<u8>(data[start]);
+}
+
+static void from_u32(std::span<std::byte> data, usize start, u32 value)
+{
+    data[start]     = static_cast<std::byte>(value >> 24);
+    data[start + 1] = static_cast<std::byte>(value >> 16);
+    data[start + 2] = static_cast<std::byte>(value >> 8);
+    data[start + 3] = static_cast<std::byte>(value);
+}
+
+static void from_u16(std::span<std::byte> data, usize start, u16 value)
+{
+    data[start]     = static_cast<std::byte>(value >> 8);
+    data[start + 1] = static_cast<std::byte>(value);
+}
+
+static void from_chunk_type(std::span<std::byte> data, png::chunk_type type)
+{
+    from_u32(data, 0, static_cast<u32>(type));
 }
 
 png::IHDR_chunk::IHDR_chunk(std::span<std::byte const> data)
@@ -696,13 +714,9 @@ void png_encoder::write_ihdr(image::information const& info, io::ostream& out) c
 {
     std::array<std::byte, 17> header {};
 
-    // TODO: endianess
-    u32 const type {std::byteswap(static_cast<u32>(png::chunk_type::IHDR))};
-    std::memcpy(header.data(), &type, 4);
-    u32 const width {std::byteswap(static_cast<u32>(info.Size.Width))};
-    std::memcpy(header.data() + 4, &width, 4);
-    u32 const height {std::byteswap(static_cast<u32>(info.Size.Height))};
-    std::memcpy(header.data() + 8, &height, 4);
+    from_chunk_type(header, png::chunk_type::IHDR);
+    from_u32(header, 4, static_cast<u32>(info.Size.Width));
+    from_u32(header, 8, static_cast<u32>(info.Size.Height));
 
     std::byte bitDepth {0};
     std::byte colorType {0};
@@ -778,11 +792,10 @@ void png_encoder::write_idat(image const& image, io::ostream& out) const
     constexpr usize                       idatLength {8192};
     std::array<std::byte, idatLength + 4> idat {};
 
-    u32 const type {std::byteswap(static_cast<u32>(png::chunk_type::IDAT))}; // TODO: endianess
+    from_chunk_type(idat, png::chunk_type::IDAT);
     while (total > 0) {
-        std::memcpy(idat.data(), &type, 4);
         usize const length {std::min(idatLength, total)};
-        std::memcpy(idat.data() + 4, buf.data() + offset, length);
+        std::copy_n(buf.data() + offset, length, idat.data() + 4);
         write_chunk(out, idat, static_cast<u32>(length + 4));
         offset += length;
         total -= length;
@@ -792,8 +805,7 @@ void png_encoder::write_idat(image const& image, io::ostream& out) const
 void png_encoder::write_iend(io::ostream& out) const
 {
     std::array<std::byte, 4> iend {};
-    u32 const                type {std::byteswap(static_cast<u32>(png::chunk_type::IEND))}; // TODO: endianess
-    std::memcpy(iend.data(), &type, 4);
+    from_chunk_type(iend, png::chunk_type::IEND);
     write_chunk(out, iend);
 }
 
@@ -929,47 +941,29 @@ auto png_anim_encoder::finish() -> bool
 
 void png_anim_encoder::write_actl_placeholder(io::ostream& out) const
 {
-    std::array<std::byte, 12> actl {};
-    u32 const                 type {std::byteswap(static_cast<u32>(png::chunk_type::acTL))};
-    std::memcpy(actl.data(), &type, 4);
-    u32 const numFrames {0};
-    std::memcpy(actl.data() + 4, &numFrames, 4);
-    u32 const numPlays {0};
-    std::memcpy(actl.data() + 8, &numPlays, 4);
-    _enc.write_chunk(out, actl);
+    write_actl(0, out);
 }
 
 void png_anim_encoder::write_actl(u32 frameCount, io::ostream& out) const
 {
     std::array<std::byte, 12> actl {};
-    u32 const                 type {std::byteswap(static_cast<u32>(png::chunk_type::acTL))};
-    std::memcpy(actl.data(), &type, 4);
-    u32 const numFrames {std::byteswap(frameCount)};
-    std::memcpy(actl.data() + 4, &numFrames, 4);
-    u32 const numPlays {0};
-    std::memcpy(actl.data() + 8, &numPlays, 4);
+    from_chunk_type(actl, png::chunk_type::acTL);
+    from_u32(actl, 4, frameCount);
+    from_u32(actl, 8, 0); // num_plays
     _enc.write_chunk(out, actl);
 }
 
 void png_anim_encoder::write_fctl(u32 idx, rect_i const& rect, image_frame const& frame, io::ostream& out) const
 {
     std::array<std::byte, 30> fctl {};
-    u32 const                 type {std::byteswap(static_cast<u32>(png::chunk_type::fcTL))};
-    std::memcpy(fctl.data(), &type, 4);
-    u32 const seq {std::byteswap(idx)};
-    std::memcpy(fctl.data() + 4, &seq, 4);
-    u32 const width {static_cast<u32>(std::byteswap(rect.Size.Width))};
-    std::memcpy(fctl.data() + 8, &width, 4);
-    u32 const height {static_cast<u32>(std::byteswap(rect.Size.Height))};
-    std::memcpy(fctl.data() + 12, &height, 4);
-    u32 const xoff {static_cast<u32>(std::byteswap(rect.left()))};
-    std::memcpy(fctl.data() + 16, &xoff, 4);
-    u32 const yoff {static_cast<u32>(std::byteswap(rect.top()))};
-    std::memcpy(fctl.data() + 20, &yoff, 4);
-    u16 const delayNum {std::byteswap(static_cast<u16>(frame.Duration.count()))};
-    std::memcpy(fctl.data() + 24, &delayNum, 2);
-    u16 const delayDen {std::byteswap(u16 {1000})};
-    std::memcpy(fctl.data() + 26, &delayDen, 2);
+    from_chunk_type(fctl, png::chunk_type::fcTL);
+    from_u32(fctl, 4, idx);
+    from_u32(fctl, 8, static_cast<u32>(rect.Size.Width));
+    from_u32(fctl, 12, static_cast<u32>(rect.Size.Height));
+    from_u32(fctl, 16, static_cast<u32>(rect.left()));
+    from_u32(fctl, 20, static_cast<u32>(rect.top()));
+    from_u16(fctl, 24, static_cast<u16>(frame.Duration.count())); // delay_num
+    from_u16(fctl, 26, 1000);                                     // delay_den
     fctl[28] = static_cast<std::byte>(png::dispose_op::None);
     fctl[29] = static_cast<std::byte>(png::blend_op::Source);
     _enc.write_chunk(out, fctl);
@@ -989,14 +983,12 @@ void png_anim_encoder::write_fdat(u32& idx, image const& frame, io::ostream& out
     constexpr usize                       fdatLength {8192};
     std::array<std::byte, fdatLength + 8> fdat {};
 
-    u32 const type {std::byteswap(static_cast<u32>(png::chunk_type::fdAT))}; // TODO: endianess
+    from_chunk_type(fdat, png::chunk_type::fdAT);
 
     while (total > 0) {
-        std::memcpy(fdat.data(), &type, 4);
-        u32 const seq {std::byteswap(idx++)};
-        std::memcpy(fdat.data() + 4, &seq, 4);
+        from_u32(fdat, 4, idx++);
         usize const length {std::min(fdatLength, total)};
-        std::memcpy(fdat.data() + 8, buf.data() + offset, length);
+        std::copy_n(buf.data() + offset, length, fdat.data() + 8);
         _enc.write_chunk(out, fdat, static_cast<u32>(length + 8));
         offset += length;
         total -= length;
