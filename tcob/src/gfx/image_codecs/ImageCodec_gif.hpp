@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "tcob/core/Color.hpp"
+#include "tcob/core/Rect.hpp"
 #include "tcob/gfx/Image.hpp"
 
 namespace tcob::gfx::detail {
@@ -33,7 +34,7 @@ namespace gif {
         string             Id;
         i32                PixelAspect;
 
-        auto read [[nodiscard]] (io::istream& reader) -> bool;
+        auto read [[nodiscard]](io::istream& reader) -> bool;
     };
 }
 
@@ -56,10 +57,12 @@ protected:
 
     auto decode_frame_data(io::istream& reader, u16 iw, u16 ih) -> std::vector<u8>;
     auto read_block(io::istream& reader) -> i32;
+    void skip_blocks(io::istream& reader);
     void read_graphic_control_ext(io::istream& reader);
-    void read_frame(io::istream& reader);
+    auto read_frame(io::istream& reader) -> bool;
 
-    void clear_pixel_cache();
+    void clear_pixel_cache(rect_i const& rect);
+    void reset_state();
 
 private:
     std::array<u8, 256> _block {}; // current data block
@@ -70,8 +73,11 @@ private:
     i32             _transIndex {0};          // transparent color index
     bool            _hasTransparency {false}; // use transparent color
 
+    i32             _prevDispose {0};         // disposal method of the previous frame
+    rect_i          _prevRect {};             // area of the previous frame
+    std::vector<u8> _restoreCache {};         // canvas to restore for disposal method 3
+
     std::streamoff _contentOffset {0};
-    bool           _firstFrame {true};
 
     image        _currentFrame;
     milliseconds _currentTimestamp {0};
@@ -103,7 +109,7 @@ private:
     void write_netscape_loop(io::ostream& out);
     void write_pixels(io::ostream& out, std::vector<u32> const& buffer) const;
 
-    i16  _delay {0};
+    u16  _delay {0};
     i32  _dispose {-1};
     bool _firstFrame {true};
 
@@ -111,8 +117,8 @@ private:
     color _transparent {colors::Transparent};
 
     bool _sizeSet {false};
-    i16  _height {0};
-    i16  _width {0};
+    u16  _height {0};
+    u16  _width {0};
 };
 
 }
