@@ -7,10 +7,12 @@
 
 #if defined(TCOB_ENABLE_FILETYPES_GFX_THEORA)
 
+    #include <chrono>
     #include <cstddef>
     #include <optional>
     #include <span>
     #include <thread>
+    #include <utility>
 
     #include <theoraplay.h>
 
@@ -44,6 +46,28 @@ static void Close(THEORAPLAY_Io*)
 }
 }
 
+constexpr i32                  MAX_FRAMES {20};
+constexpr std::chrono::seconds WAIT_TIMEOUT {5};
+
+    #if !defined(__EMSCRIPTEN__) || defined(__EMSCRIPTEN_PTHREADS__)
+constexpr bool MULTI_THREADED {true};
+    #else
+constexpr bool MULTI_THREADED {false};
+    #endif
+
+// waits until ready() returns true; fails on error, end of decoding or timeout
+static auto WaitFor(THEORAPLAY_Decoder* decoder, auto&& ready) -> bool
+{
+    auto const deadline {std::chrono::steady_clock::now() + WAIT_TIMEOUT};
+    while (!ready()) {
+        if (THEORAPLAY_decodingError(decoder) || std::chrono::steady_clock::now() > deadline) { return false; }
+        if (!THEORAPLAY_isDecoding(decoder)) { return ready(); }
+        std::this_thread::yield();
+    }
+
+    return true;
+}
+
 theora_decoder::theora_decoder()
 {
     _io.read      = &Read;
@@ -54,48 +78,18 @@ theora_decoder::theora_decoder()
 
 theora_decoder::~theora_decoder()
 {
-    if (_currentFrame) {
-        THEORAPLAY_freeVideo(_currentFrame);
-    }
-
-    if (_decoder) {
-        THEORAPLAY_stopDecode(_decoder);
-    }
+    stop();
 }
-
-constexpr i32 MAX_FRAMES {20};
-
-    #if !defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
-constexpr bool MULTI_THREADED {true};
-    #else
-constexpr bool MULTI_THREADED {false};
-    #endif
 
 auto theora_decoder::open() -> std::optional<image::information>
 {
+    stop();
+
     _io.userdata = &stream();
-    _decoder     = THEORAPLAY_startDecode(&_io, MAX_FRAMES, THEORAPLAY_VIDFMT_RGBA, nullptr, MULTI_THREADED);
-    if (_decoder) {
-        // wait til initialized
-        while (!THEORAPLAY_isInitialized(_decoder)) {
-            std::this_thread::yield();
-        }
+    _startPos    = stream().tell();
+    if (!start()) { return std::nullopt; }
 
-        // check for video stream
-        if (!THEORAPLAY_hasVideoStream(_decoder)) { return std::nullopt; }
-
-        // get first frame for size
-        THEORAPLAY_VideoFrame const* video {nullptr};
-        while (!video) {
-            video = THEORAPLAY_getVideo(_decoder);
-            std::this_thread::yield();
-        }
-        _size = {static_cast<i32>(video->width), static_cast<i32>(video->height)};
-        THEORAPLAY_freeVideo(video);
-        return image::information {.Size = _size, .Format = image::format::RGBA};
-    }
-
-    return std::nullopt;
+    return image::information {.Size = _size, .Format = image::format::RGBA};
 }
 
 auto theora_decoder::current_frame() const -> std::span<u8 const>
@@ -106,42 +100,88 @@ auto theora_decoder::current_frame() const -> std::span<u8 const>
 
 auto theora_decoder::advance_to(milliseconds ts) -> animated_image_decoder::status
 {
-    auto timestamp {static_cast<i32>(ts.count())};
     if (!_decoder) { return animated_image_decoder::status::DecodeFailure; }
-    if (!THEORAPLAY_isDecoding(_decoder)) { return animated_image_decoder::status::NoMoreFrames; }
-    if (timestamp <= _currentTimestamp) { return animated_image_decoder::status::OldFrame; }
 
-    while (timestamp > _currentTimestamp) {
+    auto const timestamp {static_cast<i64>(ts.count())};
+    bool       newFrame {false};
+
+    for (;;) {
+        if (!_nextFrame) { _nextFrame = fetch_frame(); }
+        if (!_nextFrame || std::cmp_greater(_nextFrame->playms, timestamp)) { break; }
+
         if (_currentFrame) { THEORAPLAY_freeVideo(_currentFrame); }
-
-        _currentFrame = THEORAPLAY_getVideo(_decoder);
-        if (_currentFrame) {
-            _currentTimestamp = _currentFrame->playms;
-        } else {
-            return animated_image_decoder::status::NoMoreFrames;
-        }
+        _currentFrame = _nextFrame;
+        _nextFrame    = nullptr;
+        newFrame      = true;
     }
 
-    return animated_image_decoder::status::NewFrame;
+    if (newFrame) { return animated_image_decoder::status::NewFrame; }
+    if (THEORAPLAY_decodingError(_decoder)) { return animated_image_decoder::status::DecodeFailure; }
+    if (_nextFrame || THEORAPLAY_isDecoding(_decoder)) { return animated_image_decoder::status::OldFrame; }
+
+    return animated_image_decoder::status::NoMoreFrames;
 }
 
 void theora_decoder::reset()
+{
+    if (!_decoder) { return; }
+
+    stop();
+    stream().seek(_startPos, io::seek_dir::Begin);
+    start(); // on failure advance_to returns DecodeFailure
+}
+
+auto theora_decoder::start() -> bool
+{
+    _decoder = THEORAPLAY_startDecode(&_io, MAX_FRAMES, THEORAPLAY_VIDFMT_RGBA, nullptr, MULTI_THREADED);
+    if (!_decoder) { return false; }
+
+    // wait til initialized
+    bool const initialized {WaitFor(_decoder, [this] {
+        THEORAPLAY_pumpDecode(_decoder, 1); // no-op if multithreaded
+        return THEORAPLAY_isInitialized(_decoder) != 0;
+    })};
+
+    // get first frame
+    if (!initialized
+        || !THEORAPLAY_hasVideoStream(_decoder)
+        || !WaitFor(_decoder, [this] { return (_currentFrame = fetch_frame()) != nullptr; })) {
+        stop();
+        return false;
+    }
+
+    _size = {static_cast<i32>(_currentFrame->width), static_cast<i32>(_currentFrame->height)};
+    return true;
+}
+
+void theora_decoder::stop()
 {
     if (_currentFrame) {
         THEORAPLAY_freeVideo(_currentFrame);
         _currentFrame = nullptr;
     }
 
-    _currentTimestamp = 0;
+    if (_nextFrame) {
+        THEORAPLAY_freeVideo(_nextFrame);
+        _nextFrame = nullptr;
+    }
+
     if (_decoder) {
         THEORAPLAY_stopDecode(_decoder);
-
-        stream().seek(0, io::seek_dir::Begin); // FIXME: store position
-        _decoder = THEORAPLAY_startDecode(&_io, MAX_FRAMES, THEORAPLAY_VIDFMT_RGBA, nullptr, MULTI_THREADED);
-        while (!THEORAPLAY_isInitialized(_decoder)) {
-            std::this_thread::yield();
-        }
+        _decoder = nullptr;
     }
+}
+
+auto theora_decoder::fetch_frame() -> THEORAPLAY_VideoFrame const*
+{
+    THEORAPLAY_pumpDecode(_decoder, 1);
+
+    // audio is not used; discard it so it doesn't pile up
+    while (auto const* audio {THEORAPLAY_getAudio(_decoder)}) {
+        THEORAPLAY_freeAudio(audio);
+    }
+
+    return THEORAPLAY_getVideo(_decoder);
 }
 
 }

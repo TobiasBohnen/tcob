@@ -10,6 +10,7 @@
 
 #if defined(TCOB_ENABLE_FILETYPES_GFX_THEORA)
 
+    #include <ios>
     #include <optional>
     #include <span>
 
@@ -34,12 +35,17 @@ protected:
     auto open() -> std::optional<image::information> override;
 
 private:
-    size_i _size {size_i::Zero};
-    i32    _currentTimestamp {0};
+    auto start() -> bool;
+    void stop();
+    auto fetch_frame() -> THEORAPLAY_VideoFrame const*;
+
+    size_i         _size {size_i::Zero};
+    std::streamoff _startPos {0};
 
     THEORAPLAY_Io                _io {};
     THEORAPLAY_Decoder*          _decoder {nullptr};
     THEORAPLAY_VideoFrame const* _currentFrame {nullptr};
+    THEORAPLAY_VideoFrame const* _nextFrame {nullptr};
 };
 
 }
