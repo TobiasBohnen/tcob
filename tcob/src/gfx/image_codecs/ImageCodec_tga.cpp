@@ -48,15 +48,20 @@ static auto IsBlackandwhite(tga::header const& h) -> bool
 
 static auto CheckSupported(tga::header const& h) -> bool
 {
-    if (!h.ColorMapIncluded) {
-        if (IsTruecolor(h)) {
-            return h.ImageSpecs.BytesPerPixel == 3 || h.ImageSpecs.BytesPerPixel == 4;
-        }
-        if (IsBlackandwhite(h)) {
-            return h.ImageSpecs.BytesPerPixel == 1;
-        }
-    } else {
-        return h.ImageSpecs.BytesPerPixel == 1;
+    if (IsTruecolor(h)) {
+        return !h.ColorMapIncluded && (h.ImageSpecs.PixelDepth == 24 || h.ImageSpecs.PixelDepth == 32);
+    }
+    if (IsBlackandwhite(h)) {
+        return !h.ColorMapIncluded && h.ImageSpecs.PixelDepth == 8;
+    }
+    if (IsColormapped(h)) {
+        auto const& specs {h.ColorMapSpecs};
+        return h.ImageSpecs.PixelDepth == 8
+            && specs.ColorMapLength > 0
+            && specs.FirstEntryIndex <= 255
+            && specs.FirstEntryIndex + specs.ColorMapLength <= 256
+            && (specs.ColorMapEntrySize == 15 || specs.ColorMapEntrySize == 16
+                || specs.ColorMapEntrySize == 24 || specs.ColorMapEntrySize == 32);
     }
 
     return false;
@@ -71,7 +76,12 @@ static auto GetPaddingBytes(i32 bitsPerPixel, i32 stride, i32 width) -> i32
     return stride - (width * (bitsPerPixel / 8));
 }
 
-static auto GetColor(u8 one, u8 two) -> color
+static auto HasBytes(io::istream& reader, i64 count) -> bool
+{
+    return reader.size_in_bytes() - reader.tell() >= count;
+}
+
+static auto GetColor(u8 one, u8 two, bool hasAlpha) -> color
 {
     u32 const r1 {helper::extract_bits(one, 2, 5)};
     u8 const  r {static_cast<u8>(r1 << 3)};
@@ -87,7 +97,7 @@ static auto GetColor(u8 one, u8 two) -> color
     u8 const  b {static_cast<u8>(b1 << 3)};
 
     u32 const a1 {helper::extract_bits(one, 7, 1)};
-    u8 const  a {static_cast<u8>(a1 * 255)};
+    u8 const  a {hasAlpha ? static_cast<u8>(a1 * 255) : u8 {255}};
 
     return {r, g, b, a};
 }
@@ -103,7 +113,7 @@ auto tga::read_color_map(io::istream& reader, i32 colorMapLength, i32 colorMapEn
         case 16: {
             std::array<u8, 2> color16 {};
             reader.read_to<u8>(color16);
-            retValue.push_back(GetColor(color16[1], color16[0]));
+            retValue.push_back(GetColor(color16[1], color16[0], colorMapEntrySize == 16));
         } break;
         case 24: {
             u8 const b {reader.read<u8>()};
@@ -140,13 +150,17 @@ auto tga::read_data(io::istream& reader, header const& h) -> std::vector<u8>
         i64 rowBytesRead {0};
 
         while (bytesRead < imgSize) {
+            if (!HasBytes(reader, 1)) { return {}; }
             rlePacket = reader.read<u8>();
             auto const rlePacketType {static_cast<rle_packet_type>(rlePacket >> 7)};
 
             switch (rlePacketType) {
             case rle_packet_type::Compressed: {
-                i32 rlePixelCount {rlePacket - 127};
+                i32       rlePixelCount {rlePacket - 127};
+                i32 const remainingPixels {(imgSize - static_cast<i32>(bytesRead)) / h.ImageSpecs.BytesPerPixel};
+                rlePixelCount = std::min(rlePixelCount, remainingPixels);
                 rlePixel.resize(h.ImageSpecs.BytesPerPixel);
+                if (!HasBytes(reader, h.ImageSpecs.BytesPerPixel)) { return {}; }
                 reader.read_to<u8>(rlePixel);
                 for (i32 i {0}; i < rlePixelCount; ++i) {
                     row.insert(row.end(), rlePixel.begin(), rlePixel.end());
@@ -163,13 +177,17 @@ auto tga::read_data(io::istream& reader, header const& h) -> std::vector<u8>
             } break;
 
             case rle_packet_type::Raw: {
-                i32 bytesToRead {(rlePacket + 1) * h.ImageSpecs.BytesPerPixel};
+                i32 const remainingPixels {(imgSize - static_cast<i32>(bytesRead)) / h.ImageSpecs.BytesPerPixel};
+                i32 const pixelCount {std::min(static_cast<i32>(rlePacket + 1), remainingPixels)};
+                if (!HasBytes(reader, pixelCount * h.ImageSpecs.BytesPerPixel)) { return {}; }
 
-                for (i32 i {0}; i < bytesToRead; ++i) {
-                    row.push_back(reader.read<u8>());
+                for (i32 i {0}; i < pixelCount; ++i) {
+                    for (i32 j {0}; j < h.ImageSpecs.BytesPerPixel; ++j) {
+                        row.push_back(reader.read<u8>());
 
-                    bytesRead++;
-                    rowBytesRead++;
+                        bytesRead++;
+                        rowBytesRead++;
+                    }
 
                     if (rowBytesRead == imgRowSize) {
                         rows.push_back(row);
@@ -182,6 +200,8 @@ auto tga::read_data(io::istream& reader, header const& h) -> std::vector<u8>
         }
 
     } else {
+        if (!HasBytes(reader, imgSize)) { return {}; }
+
         for (i32 i {0}; i < h.ImageSpecs.Height; ++i) {
             for (i32 j {0}; j < imgRowSize; ++j) {
                 row.push_back(reader.read<u8>());
@@ -221,7 +241,13 @@ auto tga::read_data(io::istream& reader, header const& h) -> std::vector<u8>
     std::vector<u8> retValue;
     for (auto& r : rows) {
         if (flipH) {
-            std::ranges::reverse(r);
+            for (i32 x {0}; x < h.ImageSpecs.Width / 2; ++x) {
+                i32 const left {x * h.ImageSpecs.BytesPerPixel};
+                i32 const right {(h.ImageSpecs.Width - x - 1) * h.ImageSpecs.BytesPerPixel};
+                for (i32 i {0}; i < h.ImageSpecs.BytesPerPixel; ++i) {
+                    std::swap(r[left + i], r[right + i]);
+                }
+            }
         }
 
         retValue.insert(retValue.end(), r.begin(), r.end());
@@ -233,9 +259,11 @@ auto tga::read_data(io::istream& reader, header const& h) -> std::vector<u8>
             std::swap(retValue[i], retValue[i + 2]);
         }
     } else if (IsColormapped(h)) {
+        u16 const firstIndex {h.ColorMapSpecs.FirstEntryIndex};
+        u32 const lastIndex {static_cast<u32>(firstIndex + h.ColorMapSpecs.ColorMapLength)};
         for (i32 i {0}; i < std::ssize(retValue); ++i) {
-            if (retValue[i] >= h.ColorMapSpecs.ColorMapLength) {
-                retValue[i] = 0;
+            if (retValue[i] < firstIndex || retValue[i] >= lastIndex) {
+                retValue[i] = static_cast<u8>(firstIndex);
             }
         }
     }
@@ -324,7 +352,9 @@ auto tga_decoder::decode(io::istream& in) -> std::optional<image>
 {
     if (decode_info(in)) {
         in.seek(18 + _header.IDLength, io::seek_dir::Begin); // skip ID
-        auto const colorMap {tga::read_color_map(in, _header.ColorMapSpecs.ColorMapLength, _header.ColorMapSpecs.ColorMapEntrySize)};
+        auto const colorMap {_header.ColorMapIncluded
+                                 ? tga::read_color_map(in, _header.ColorMapSpecs.ColorMapLength, _header.ColorMapSpecs.ColorMapEntrySize)
+                                 : std::vector<color> {}};
 
         auto const   imgData {tga::read_data(in, _header)};
         size_i const imgSize {_header.ImageSpecs.Width, _header.ImageSpecs.Height};
@@ -348,7 +378,8 @@ auto tga_decoder::decode(io::istream& in) -> std::optional<image>
         if (IsColormapped(_header) && !colorMap.empty()) {
             // indexed
             for (u8 ind : imgData) {
-                auto [r, g, b, a] {colorMap[ind]};
+                usize const paletteIndex {static_cast<usize>(ind - _header.ColorMapSpecs.FirstEntryIndex)};
+                auto [r, g, b, a] {colorMap[paletteIndex]};
                 *pixPtr++ = r;
                 *pixPtr++ = g;
                 *pixPtr++ = b;
@@ -383,7 +414,7 @@ auto tga_decoder::decode_info(io::istream& in) -> std::optional<image::informati
         bpp = 4;
     }
 
-    return _footer.Format == tga::format::New && CheckSupported(_header)
+    return (_footer.Format == tga::format::New || _footer.Format == tga::format::Original) && CheckSupported(_header)
         ? std::optional {image::information {
               .Size   = {_header.ImageSpecs.Width, _header.ImageSpecs.Height},
               .Format = bpp == 4 ? image::format::RGBA : image::format::RGB}}
@@ -394,7 +425,13 @@ auto tga_decoder::decode_info(io::istream& in) -> std::optional<image::informati
 
 auto tga_encoder::encode(image const& img, io::ostream& out) -> bool
 {
-    write_header(img.info(), out);
+    auto const& info {img.info()};
+    if (info.Size.Width <= 0 || info.Size.Height <= 0 || info.Size.Width > image_decoder::MAX_SIZE || info.Size.Height > image_decoder::MAX_SIZE
+        || (info.Format != image::format::RGB && info.Format != image::format::RGBA)) {
+        return false;
+    }
+
+    write_header(info, out);
     write_image_data(img, out);
 
     auto const extOffset {out.tell()};
@@ -419,7 +456,7 @@ void tga_encoder::write_header(image::information const& image, io::ostream& out
     out.write<u16, std::endian::little>(static_cast<u16>(image.Size.Width));
     out.write<u16, std::endian::little>(static_cast<u16>(image.Size.Height));
     out.write<u8>(static_cast<u8>(image.bytes_per_pixel() * 8));
-    out.write<u8>(40);
+    out.write<u8>(static_cast<u8>(image.bytes_per_pixel() == 4 ? 40 : 32));
 }
 
 void tga_encoder::write_image_data(image const& img, io::ostream& out) const
@@ -431,25 +468,29 @@ void tga_encoder::write_image_data(image const& img, io::ostream& out) const
     auto const& imgInfo {img.info()};
     i32 const   bytesPerPixel {imgInfo.bytes_per_pixel()};
     i32 const   paddingByteCount {GetPaddingBytes(bytesPerPixel * 8, imgInfo.stride(), imgInfo.Size.Width)};
-    i32 const   sizeInBytes {static_cast<i32>(imgInfo.size_in_bytes())};
 
     // RGBA -> BGRA
     image      imgCopy {img};
     auto const data {imgCopy.data()};
-    for (i32 i {0}; i < sizeInBytes; i += bytesPerPixel) {
-        u8 buf {data[i]};
-        data[i]     = data[i + 2];
-        data[i + 2] = buf;
+    i32        index {0};
+    for (i32 y {0}; y < imgInfo.Size.Height; ++y) {
+        for (i32 x {0}; x < imgInfo.Size.Width; ++x) {
+            u8 buf {data[index]};
+            data[index]     = data[index + 2];
+            data[index + 2] = buf;
+            index += bytesPerPixel;
+        }
+        index += paddingByteCount;
     }
 
-    i32 index {0};
+    index = 0;
     for (i32 y {0}; y < imgInfo.Size.Height; ++y) {
         i32 runCount {-1};
 
         for (i32 x {0}; x < imgInfo.Size.Width; ++x) {
             bool isRle {true};
             for (i32 i {0}; i < bytesPerPixel; ++i) {
-                if (index + i + bytesPerPixel < sizeInBytes) {
+                if (x + 1 < imgInfo.Size.Width) {
                     isRle &= (data[index + i] == data[index + i + bytesPerPixel]);
                 }
             }
@@ -508,7 +549,7 @@ void tga_encoder::write_image_data(image const& img, io::ostream& out) const
 
 void tga_encoder::write_extension_area(io::ostream& out) const
 {
-    out.write<u16>(495);
+    out.write<u16, std::endian::little>(495);
 
     std::array<u8, 492> buffer {};
     buffer.fill(0);
@@ -519,7 +560,8 @@ void tga_encoder::write_extension_area(io::ostream& out) const
 
 void tga_encoder::write_footer(io::ostream& out, std::streamoff extOffset) const
 {
-    out.write<u32>(static_cast<u32>(extOffset));
+    out.write<u32, std::endian::little>(static_cast<u32>(extOffset));
+    out.write<u32, std::endian::little>(0);
     out.write<u8>(SIGNATURE);
 }
 
