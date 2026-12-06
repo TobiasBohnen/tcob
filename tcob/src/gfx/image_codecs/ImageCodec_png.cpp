@@ -858,11 +858,10 @@ void png_anim_encoder::start()
 {
     if (_encoding) { return; }
 
-    _seq              = 0;
-    _frameCount       = 0;
-    _encoding         = true;
-    _firstFrame       = true;
-    _accFrameDuration = milliseconds::zero();
+    _seq        = 0;
+    _frameCount = 0;
+    _encoding   = true;
+    _firstFrame = true;
 }
 
 auto png_anim_encoder::add_frame(image_frame const& frame) -> bool
@@ -878,34 +877,28 @@ auto png_anim_encoder::add_frame(image_frame const& frame) -> bool
         _actlPos = str.tell();
         write_actl_placeholder(str);
 
-        rect_i fullRect {point_i::Zero, frame.Image.info().Size};
-        write_fctl(_seq++, fullRect, frame, str);
-        _enc.write_idat(frame.Image, str);
-        _prevFrame  = frame.Image;
-        _firstFrame = false;
-        _frameCount++;
+        _pendingRect  = {point_i::Zero, frame.Image.info().Size};
+        _pendingFrame = frame;
+        _prevFrame    = frame.Image;
+        _firstFrame   = false;
         return true;
     }
 
     auto const diff {calculate_diff_rect(_prevFrame, frame.Image)};
 
     if (!diff || diff->width() == 0 || diff->height() == 0) {
-        _accFrameDuration += frame.Duration;
+        _pendingFrame.Duration += frame.Duration; // extend the frame on screen
         return true;
     }
 
-    auto const totalFrameDuration {frame.Duration + _accFrameDuration};
-    _accFrameDuration = milliseconds::zero();
+    write_pending_frame(str);
 
-    auto const croppedFrame {image_frame {
+    _pendingRect  = *diff;
+    _pendingFrame = image_frame {
         .Image    = frame.Image.crop(*diff),
-        .Duration = totalFrameDuration}};
-
-    write_fctl(_seq++, *diff, croppedFrame, str);
-    write_fdat(_seq, croppedFrame.Image, str);
+        .Duration = frame.Duration};
 
     _prevFrame = frame.Image;
-    _frameCount++;
     return true;
 }
 
@@ -915,17 +908,7 @@ auto png_anim_encoder::finish() -> bool
 
     auto& str {stream()};
 
-    if (_accFrameDuration > milliseconds::zero() && _frameCount > 0) {
-        rect_i const fullRect {point_i::Zero, _prevFrame.info().Size};
-        auto const   finalFrame {image_frame {
-            .Image    = _prevFrame,
-            .Duration = _accFrameDuration}};
-
-        write_fctl(_seq++, fullRect, finalFrame, str);
-        write_fdat(_seq, finalFrame.Image, str);
-        _frameCount++;
-        _accFrameDuration = milliseconds::zero();
-    }
+    if (!_firstFrame) { write_pending_frame(str); }
 
     auto const currentPos {str.tell()};
     str.seek(_actlPos, io::seek_dir::Begin);
@@ -937,6 +920,19 @@ auto png_anim_encoder::finish() -> bool
     _encoding = false;
 
     return true;
+}
+
+void png_anim_encoder::write_pending_frame(io::ostream& out)
+{
+    write_fctl(_seq++, _pendingRect, _pendingFrame, out);
+
+    if (_frameCount == 0) { // first frame is the default image
+        _enc.write_idat(_pendingFrame.Image, out);
+    } else {
+        write_fdat(_seq, _pendingFrame.Image, out);
+    }
+
+    _frameCount++;
 }
 
 void png_anim_encoder::write_actl_placeholder(io::ostream& out) const
