@@ -38,7 +38,7 @@ namespace bmp {
         BlueMask  = reader.read<u32, std::endian::little>();
         AlphaMask = reader.read<u32, std::endian::little>();
         CsType    = reader.read<u32, std::endian::little>();
-        reader.read_to<u32>(Endpoints);
+        for (auto& endpoint : Endpoints) { endpoint = reader.read<u32, std::endian::little>(); }
         GammaRed   = reader.read<u32, std::endian::little>();
         GammaGreen = reader.read<u32, std::endian::little>();
         GammaBlue  = reader.read<u32, std::endian::little>();
@@ -131,8 +131,8 @@ auto bmp_decoder::get_palette(io::istream& in) const -> std::vector<color>
             u8 const b {in.read<u8>()};
             u8 const g {in.read<u8>()};
             u8 const r {in.read<u8>()};
-            u8 const a {in.read<u8>()};
-            palette.emplace_back(r, g, b, a);
+            in.read<u8>(); // reserved
+            palette.emplace_back(r, g, b, 255);
         }
 
         return palette;
@@ -180,6 +180,8 @@ auto bmp_decoder::get_rgb_data(io::istream& in, size_i size, u16 bitCount, std::
     i64 const totalBytes64 {static_cast<i64>(width) * static_cast<i64>(height) * 4ll};
     if (totalBytes64 <= 0 || totalBytes64 > MaxImageBytes || static_cast<usize>(totalBytes64) > std::numeric_limits<usize>::max()) { return {}; }
 
+    if (in.size_in_bytes() - in.tell() < srcStride64 * height) { return {}; }
+
     std::vector<u8> retValue(static_cast<usize>(totalBytes64));
 
     i32 const dstStride {_info.stride()};
@@ -198,7 +200,8 @@ auto bmp_decoder::get_rgb_data(io::istream& in, size_i size, u16 bitCount, std::
     }};
 
     if (bitCount == 4) {
-        i32 index {dstStride * (height - 1)};
+        i32 const pad {srcStride - ((width + 1) / 2)};
+        i32       index {dstStride * (height - 1)};
 
         for (i32 y {0}; y < height; y++) {
             for (i32 x {0}; x < width;) {
@@ -219,6 +222,7 @@ auto bmp_decoder::get_rgb_data(io::istream& in, size_i size, u16 bitCount, std::
             }
 
             index -= dstStride * 2;
+            in.read_n<u8>(pad);
         }
     } else if (bitCount == 8) {
         i32 const pad {srcStride - width};
@@ -293,9 +297,9 @@ auto bmp_decoder::get_rgb_data(io::istream& in, size_i size, u16 bitCount, std::
 
 static void WriteFileHeader(std::streamoff imageOffset, std::streamoff fileSize, io::ostream& writer)
 {
-    writer.write(SIGNATURE);
+    writer.write<i16, std::endian::little>(SIGNATURE);
     writer.write<u32, std::endian::little>(static_cast<u32>(fileSize));
-    writer.write(0);
+    writer.write<u32, std::endian::little>(0);
     writer.write<u32, std::endian::little>(static_cast<u32>(imageOffset));
 }
 
@@ -325,17 +329,17 @@ static void WriteImageData(image const& img, io::ostream& writer)
 
 static void WriteInfoHeader(image::information const& info, io::ostream& writer)
 {
-    writer.write(40);
+    writer.write<u32, std::endian::little>(40);
     writer.write<i32, std::endian::little>(info.Size.Width);
     writer.write<i32, std::endian::little>(info.Size.Height);
     writer.write<i16, std::endian::little>(1);
     writer.write<i16, std::endian::little>(32);
     writer.write<i32, std::endian::little>(static_cast<i32>(bmp::compression::Rgb));
-    writer.write<u32, std::endian::little>(static_cast<u32>(info.size_in_bytes()));
-    writer.write(0);
-    writer.write(0);
-    writer.write(0);
-    writer.write(0);
+    writer.write<u32, std::endian::little>(static_cast<u32>(info.Size.Width * info.Size.Height * bmp::BPP));
+    writer.write<u32, std::endian::little>(0);
+    writer.write<u32, std::endian::little>(0);
+    writer.write<u32, std::endian::little>(0);
+    writer.write<u32, std::endian::little>(0);
 }
 
 auto bmp_encoder::encode(image const& img, io::ostream& out) -> bool
@@ -352,7 +356,7 @@ auto bmp_encoder::encode(image const& img, io::ostream& out) -> bool
 
     auto endPos {out.tell()};
     out.seek(startPos, io::seek_dir::Begin);
-    WriteFileHeader(imageOffset, (endPos - startPos), out);
+    WriteFileHeader(imageOffset - startPos, endPos - startPos, out);
     out.seek(endPos, io::seek_dir::Begin);
 
     return true;
