@@ -478,6 +478,10 @@ template <typename WrappedType>
 inline void wrapper<WrappedType>::index(WrappedType* b, i32 arg)
 {
     if constexpr (detail::IntIndexable<WrappedType>) {
+        if (arg < 1) {
+            _view.push_nil();
+            return;
+        }
         if constexpr (HasSize<WrappedType>) {
             if (arg > std::ssize(*b)) {
                 _view.push_nil(); // pushing null for ipairs
@@ -514,6 +518,18 @@ inline void wrapper<WrappedType>::newindex(WrappedType* b, i32 arg)
 {
     _view.remove(2); // remove arg
     if constexpr (detail::IntIndexable<WrappedType>) {
+        if (arg < 1) {
+            _view.error("index out of range: %d", arg);
+            return;
+        }
+        if constexpr (HasSize<WrappedType>) {
+            auto const maxIndex {std::ssize(*b) + (Container<WrappedType> ? 1 : 0)}; // size + 1 appends
+            if (arg > maxIndex) {
+                _view.error("index out of range: %d", arg);
+                return;
+            }
+        }
+
         typename WrappedType::value_type val {};
         _view.pull_convert_top(val);
         _view.pop(_view.get_top());
