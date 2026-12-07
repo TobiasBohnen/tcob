@@ -311,6 +311,12 @@ static auto DashPattern(std::vector<f32>& dst, std::span<f32 const> src, f32 tot
     f32 const   scale {total / (reps * sumDash)};
     for (f32& d : dst) { d *= scale; }
 
+    // odd-length patterns repeat twice to keep the on/off phase
+    if (size % 2 != 0) {
+        dst.resize(size * 2);
+        std::copy_n(dst.begin(), size, dst.begin() + size);
+    }
+
     return true;
 }
 
@@ -370,7 +376,7 @@ static auto DashPolyline(
                 outPoints.push_back(interpolate(drawStart));
 
                 // lower_bound to find the first accumulated length >= drawStart
-                auto it {std::ranges::lower_bound(accumLengths, drawStart)};
+                auto it {std::ranges::upper_bound(accumLengths, drawStart)};
                 while (it != accumLengths.end() && *it < drawEnd) {
                     usize const idx {static_cast<usize>(std::distance(accumLengths.begin(), it))};
                     outPoints.push_back(pts[idx]);
@@ -379,8 +385,8 @@ static auto DashPolyline(
 
                 outPoints.push_back(interpolate(drawEnd));
 
-                outPoints.front().Flags = Corner;
-                outPoints.back().Flags  = Corner;
+                outPoints[segOffset].Flags = Corner;
+                outPoints.back().Flags     = Corner;
 
                 outSegments.push_back({.Offset = segOffset, .Count = outPoints.size() - segOffset});
             }
@@ -424,9 +430,9 @@ void path_cache::append_commands(std::span<f32 const> vals, transform const& xfo
 {
     usize const size {vals.size()};
 
-    if (static_cast<i32>(vals[0]) != Close && static_cast<i32>(vals[0]) != Winding) {
-        _commandPoint = {vals[size - 2], vals[size - 1]};
-    }
+    // new commands invalidate the flattened paths
+    _points.clear();
+    _paths.clear();
 
     // transform commands
     point_f p;
@@ -436,12 +442,16 @@ void path_cache::append_commands(std::span<f32 const> vals, transform const& xfo
         switch (cmd) {
         case MoveTo:
         case LineTo: {
+            _commandPoint = {vals[i + 1], vals[i + 2]};
+            if (cmd == MoveTo || _commands.size() == 1) { _subpathStart = _commandPoint; }
             p = xform * point_f {vals[i + 1], vals[i + 2]};
             _commands.push_back(p.X);
             _commands.push_back(p.Y);
             i += 3;
         } break;
         case BezierTo: {
+            _commandPoint = {vals[i + 5], vals[i + 6]};
+            if (_commands.size() == 1) { _subpathStart = {vals[i + 1], vals[i + 2]}; }
             p = xform * point_f {vals[i + 1], vals[i + 2]};
             _commands.push_back(p.X);
             _commands.push_back(p.Y);
@@ -454,6 +464,7 @@ void path_cache::append_commands(std::span<f32 const> vals, transform const& xfo
             i += 7;
         } break;
         case Close: {
+            _commandPoint = _subpathStart;
             ++i;
         } break;
         case Winding: {
@@ -478,7 +489,7 @@ void path_cache::fill(state const& s, bool enforceWinding, bool edgeAntiAlias, f
 
 void path_cache::stroke(state const& s, bool enforceWinding, bool edgeAntiAlias, f32 strokeWidth, f32 fringeWidth)
 {
-    if (!s.Dash.empty()) {
+    if (!s.Dash.empty() || _dashedPaths) {
         _paths.clear();
         _points.clear();
     }
@@ -526,13 +537,15 @@ void path_cache::clip(bool enforceWinding, f32 fringeWidth)
 
     for (auto const& offset : concaveOffsets) {
         auto& path {_paths[offset.Path]};
-        path.Fill      = &_concaveVerts[offset.Offset];
+        path.Fill      = _concaveVerts.data() + offset.Offset;
         path.FillCount = offset.Count;
     }
 }
 
 void path_cache::flatten_paths(bool enforceWinding, std::span<f32 const> dash, f32 dashOffset)
 {
+    _dashedPaths = !dash.empty();
+
     // --- Flatten commands into paths and points (solid geometry) ---
     auto const* ptr {_commands.data()};
     for (usize i {0}; i < _commands.size();) {
@@ -546,25 +559,32 @@ void path_cache::flatten_paths(bool enforceWinding, std::span<f32 const> dash, f
             i += 3;
         } break;
         case LineTo: {
+            if (_paths.empty()) { add_path(); }
             add_point(p[1], p[2], Corner);
             i += 3;
         } break;
         case BezierTo: {
+            if (_paths.empty()) {
+                add_path();
+                add_point(p[1], p[2], Corner);
+            }
             auto const& last {get_last_point()};
             tesselate_bezier(last.X, last.Y, p[1], p[2], p[3], p[4], p[5], p[6], 0, Corner);
             i += 7;
         } break;
         case Close: {
-            auto& path {get_last_path()};
-            if (path.First < _points.size()) {
-                auto const& pt {_points[path.First]};
-                add_point(pt.X, pt.Y, Corner); // loop
-                path.Closed = true;
+            if (!_paths.empty()) {
+                auto& path {get_last_path()};
+                if (path.First < _points.size()) {
+                    auto const& pt {_points[path.First]};
+                    add_point(pt.X, pt.Y, Corner); // loop
+                    path.Closed = true;
+                }
             }
             ++i;
         } break;
         case Winding: {
-            get_last_path().Winding = static_cast<winding>(_commands[i + 1]);
+            if (!_paths.empty()) { get_last_path().Winding = static_cast<winding>(_commands[i + 1]); }
             i += 2;
         } break;
         default:
@@ -890,7 +910,7 @@ void path_cache::expand_fill(f32 w, line_join lineJoin, f32 miterLimit, f32 frin
 
 auto path_cache::alloc_temp_verts(usize nverts) -> vertex*
 {
-    if (nverts > _verts.capacity()) { _verts.reserve((nverts + 0xff) & ~0xff); }
+    if (nverts > _verts.size()) { _verts.resize((nverts + 0xff) & ~0xff); }
     return _verts.data();
 }
 

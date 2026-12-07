@@ -124,17 +124,16 @@ void gl_canvas::flush(size_f size)
     }
 
     // Reset calls
-    _nverts = 0;
-
+    _nverts    = 0;
+    _nuniforms = 0;
     _paths.clear();
     _calls.clear();
-
-    _nuniforms = 0;
 }
 
 void gl_canvas::cancel()
 {
-    _nverts = 0;
+    _nverts    = 0;
+    _nuniforms = 0;
     _paths.clear();
     _calls.clear();
 }

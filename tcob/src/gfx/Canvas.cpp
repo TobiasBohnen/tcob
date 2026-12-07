@@ -213,17 +213,17 @@ void canvas::begin_path()
 
 void canvas::close_path()
 {
-    _cache->append_commands(std::vector<f32> {Close}, _states->get().XForm);
+    _cache->append_commands(std::array<f32, 1> {Close}, _states->get().XForm);
 }
 
 void canvas::set_path_winding(winding dir)
 {
-    _cache->append_commands(std::vector<f32> {Winding, static_cast<f32>(dir)}, _states->get().XForm);
+    _cache->append_commands(std::array<f32, 2> {Winding, static_cast<f32>(dir)}, _states->get().XForm);
 }
 
 void canvas::set_path_winding(solidity s)
 {
-    _cache->append_commands(std::vector<f32> {Winding, static_cast<f32>(s)}, _states->get().XForm);
+    _cache->append_commands(std::array<f32, 2> {Winding, static_cast<f32>(s)}, _states->get().XForm);
 }
 
 ////////////////////////////////////////////////////////////
@@ -247,7 +247,7 @@ void canvas::rect(rect_f const& rect)
 
     state& s {_states->get()};
 
-    _cache->append_commands(std::vector<f32> {
+    _cache->append_commands(std::array<f32, 13> {
                                 MoveTo, x, y,
                                 LineTo, x, y + h,
                                 LineTo, x + w, y + h,
@@ -278,7 +278,7 @@ void canvas::rounded_rect_varying(rect_f const& rect, f32 radTL, f32 radTR, f32 
     f32 const rxTR {std::min(radTR, halfw) * SignF(w)}, ryTR {std::min(radTR, halfh) * SignF(h)};
     f32 const rxTL {std::min(radTL, halfw) * SignF(w)}, ryTL {std::min(radTL, halfh) * SignF(h)};
 
-    _cache->append_commands(std::vector<f32> {
+    _cache->append_commands(std::array<f32, 44> {
                                 MoveTo, x, y + ryTL,
                                 LineTo, x, y + h - ryBL,
                                 BezierTo, x, y + h - (ryBL * (1 - KAPPA90)), x + (rxBL * (1 - KAPPA90)), y + h, x + rxBL, y + h,
@@ -345,7 +345,7 @@ void canvas::border_rect(rect_f const& outer,
     // full border
     if (hasTop && hasRight && hasBottom && hasLeft) {
         _cache->append_commands(
-            std::vector<f32> {
+            std::array<f32, 92> {
                 MoveTo, ox, oy + ryoTL,
                 Winding, static_cast<f32>(winding::CCW),
                 LineTo, ox, oy + oh - ryoBL,
@@ -513,7 +513,7 @@ void canvas::ellipse(point_f c, f32 rx, f32 ry)
 {
     auto const [cx, cy] {c};
 
-    _cache->append_commands(std::vector<f32> {
+    _cache->append_commands(std::array<f32, 32> {
                                 MoveTo, cx - rx, cy,
                                 BezierTo, cx - rx, cy + (ry * KAPPA90), cx - (rx * KAPPA90), cy + ry, cx, cy + ry,
                                 BezierTo, cx + (rx * KAPPA90), cy + ry, cx + rx, cy + (ry * KAPPA90), cx + rx, cy,
@@ -1368,6 +1368,8 @@ auto canvas::get_font_scale() -> f32
 
 void canvas::render_text(font* font, std::span<vertex const> verts)
 {
+    if (verts.empty()) { return; }
+
     state const& s {_states->get()};
     paint        paint {s.Fill};
 

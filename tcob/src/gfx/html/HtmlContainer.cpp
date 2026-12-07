@@ -224,10 +224,10 @@ void container::import_css(string& text, string const& url, string& baseurl)
 void container::set_clip(litehtml::position const& pos, litehtml::border_radiuses const& bdr_radius)
 {
     static_cast<void>(bdr_radius);
-    _config.Canvas->set_scissor(rect_f {static_cast<f32>(pos.x),
-                                        static_cast<f32>(pos.y),
-                                        static_cast<f32>(_size.Width) - pos.x,
-                                        static_cast<f32>(_size.Height) - pos.y});
+    _config.Canvas->set_scissor({static_cast<f32>(pos.x),
+                                 static_cast<f32>(pos.y),
+                                 static_cast<f32>(pos.width),
+                                 static_cast<f32>(pos.height)});
 }
 
 void container::del_clip()

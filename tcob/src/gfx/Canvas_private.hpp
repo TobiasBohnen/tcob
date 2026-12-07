@@ -38,14 +38,14 @@
 namespace tcob::gfx {
 ////////////////////////////////////////////////////////////
 
-enum point_flags : u8 {
+enum point_flags : u8 { // NOLINT
     Corner     = 0x01,
     Left       = 0x02,
     Bevel      = 0x04,
     InnerBevel = 0x08,
 };
 
-enum commands : u8 {
+enum commands : u8 { // NOLINT
     MoveTo   = 0,
     LineTo   = 1,
     BezierTo = 2,
@@ -53,7 +53,7 @@ enum commands : u8 {
     Winding  = 4,
 };
 
-auto constexpr EPSILON {1e-6f};
+constexpr f32 EPSILON {1e-6f};
 
 auto Normalize(f32& x, f32& y) -> f32;
 
@@ -147,8 +147,10 @@ private:
     point_f _commandPoint;
     vec4    _bounds {};
 
-    f32 _distTolerance {0};
-    f32 _tessTolerance {0};
+    f32     _distTolerance {0};
+    f32     _tessTolerance {0};
+    bool    _dashedPaths {false};
+    point_f _subpathStart;
 };
 
 }

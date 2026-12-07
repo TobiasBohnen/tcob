@@ -126,17 +126,16 @@ void gl_canvas::flush(size_f size)
     }
 
     // Reset calls
-    _nverts = 0;
-
+    _nverts    = 0;
+    _nuniforms = 0;
     _paths.clear();
     _calls.clear();
-
-    _nuniforms = 0;
 }
 
 void gl_canvas::cancel()
 {
-    _nverts = 0;
+    _nverts    = 0;
+    _nuniforms = 0;
     _paths.clear();
     _calls.clear();
 }
@@ -619,8 +618,8 @@ auto gl_canvas::get_max_vertcount(std::vector<canvas::path> const& paths) -> usi
 
 auto gl_canvas::alloc_verts(usize n) -> usize
 {
-    if (_nverts + n > _verts.capacity()) {
-        usize cverts {std::max<usize>(_nverts + n, 4096) + (_verts.capacity() / 2)};
+    if (_nverts + n > _verts.size()) {
+        usize cverts {std::max<usize>(_nverts + n, 4096) + (_verts.size() / 2)};
         _verts.resize(cverts);
     }
     usize ret {_nverts};
@@ -631,8 +630,8 @@ auto gl_canvas::alloc_verts(usize n) -> usize
 auto gl_canvas::alloc_frag_uniforms(usize n) -> usize
 {
     usize ret {0}, structSize {_fragSize};
-    if ((_nuniforms + n) * structSize > _uniforms.capacity()) {
-        usize cuniforms {std::max<usize>(_nuniforms + n, 128) + (_uniforms.capacity() / structSize / 2)};
+    if ((_nuniforms + n) * structSize > _uniforms.size()) {
+        usize cuniforms {std::max<usize>(_nuniforms + n, 128) + (_uniforms.size() / structSize / 2)};
         _uniforms.resize(structSize * cuniforms);
     }
     ret = _nuniforms * structSize;
