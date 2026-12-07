@@ -56,7 +56,7 @@ inline auto compare_types_impl(state_view view, i32 startIndex) -> bool
 template <typename R, typename... Args>
 inline auto compare_types([[maybe_unused]] state_view view, [[maybe_unused]] i32 startIndex, std::function<R(Args...)> const&) -> bool
 {
-    return ((compare_types_impl<Args>(view, startIndex++)) && ...);
+    return (compare_types_impl<Args>(view, startIndex++) && ...);
 }
 
 ////////////////////////////////////////////////////////////
@@ -71,7 +71,7 @@ template <typename... Funcs>
 inline auto native_overload<Funcs...>::operator()(state_view view) -> i32
 {
     i32 const oldTop {view.get_top()};
-    if (!std::apply([&](auto&&... item) { return ((try_call(view, oldTop, item)) || ...); }, _fns)) {
+    if (!std::apply([&](auto&&... item) { return (try_call(view, oldTop, item) || ...); }, _fns)) {
         view.error("no matching overload found");
     }
     return view.get_top() - oldTop;
