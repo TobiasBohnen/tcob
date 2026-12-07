@@ -515,14 +515,14 @@ void gl_canvas::stroke(nvg_call const& call)
     }
 
     // --- Pass 1: Mark stroke coverage in stencil ---
-    glStencilFunc(GL_EQUAL, 0x80, 0x80);    // Only inside clip.
+    glStencilFunc(GL_EQUAL, 0x80, 0xFF);    // Only inside clip.
     glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); // Increase coverage count in stencil.
     set_uniforms(call.UniformOffset + _fragSize, call.Image);
     glMultiDrawArrays(GL_TRIANGLE_STRIP, _scratchFirsts.data(), _scratchCounts.data(),
                       static_cast<GLsizei>(_scratchFirsts.size()));
 
     // --- Pass 2: Draw stroke color (still respecting clip) ---
-    glStencilFunc(GL_EQUAL, 0x80, 0x80);
+    glStencilFunc(GL_EQUAL, 0x80, 0xFF);
     glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP); // Don't modify stencil during color draw.
     set_uniforms(call.UniformOffset, call.Image);
     glMultiDrawArrays(GL_TRIANGLE_STRIP, _scratchFirsts.data(), _scratchCounts.data(),

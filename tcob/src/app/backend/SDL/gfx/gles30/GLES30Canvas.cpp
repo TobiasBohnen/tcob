@@ -457,7 +457,7 @@ void gl_canvas::stroke(nvg_call const& call)
 
     glStencilMask(0x7F);
 
-    glStencilFunc(GL_EQUAL, 0x80, 0x80); // Only update where clip is active.
+    glStencilFunc(GL_EQUAL, 0x80, 0xFF); // Only update where clip is active.
     glStencilOp(GL_KEEP, GL_KEEP, GL_INCR);
     set_uniforms(call.UniformOffset + _fragSize, call.Image);
     for (usize i {call.PathOffset}; i < call.PathOffset + call.PathCount; ++i) {
@@ -465,7 +465,7 @@ void gl_canvas::stroke(nvg_call const& call)
     }
 
     set_uniforms(call.UniformOffset, call.Image);
-    glStencilFunc(GL_EQUAL, 0x80, 0x80);
+    glStencilFunc(GL_EQUAL, 0x80, 0xFF);
     glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
     for (usize i {call.PathOffset}; i < call.PathOffset + call.PathCount; ++i) {
         _vertexArray.draw_arrays(primitive_type::TriangleStrip, static_cast<i32>(_paths[i].StrokeOffset), _paths[i].StrokeCount);
@@ -535,8 +535,8 @@ auto gl_canvas::get_max_vertcount(std::vector<canvas::path> const& paths) -> usi
 
 auto gl_canvas::alloc_verts(usize n) -> usize
 {
-    if (_nverts + n > _verts.capacity()) {
-        usize cverts {std::max<usize>(_nverts + n, 4096) + (_verts.capacity() / 2)};
+    if (_nverts + n > _verts.size()) {
+        usize cverts {std::max<usize>(_nverts + n, 4096) + (_verts.size() / 2)};
         _verts.resize(cverts);
     }
     usize ret {_nverts};
@@ -547,8 +547,8 @@ auto gl_canvas::alloc_verts(usize n) -> usize
 auto gl_canvas::alloc_frag_uniforms(usize n) -> usize
 {
     usize ret {0}, structSize {_fragSize};
-    if ((_nuniforms + n) * structSize > _uniforms.capacity()) {
-        usize cuniforms {std::max<usize>(_nuniforms + n, 128) + (_uniforms.capacity() / structSize / 2)};
+    if ((_nuniforms + n) * structSize > _uniforms.size()) {
+        usize cuniforms {std::max<usize>(_nuniforms + n, 128) + (_uniforms.size() / structSize / 2)};
         _uniforms.resize(structSize * cuniforms);
     }
     ret = _nuniforms * structSize;
