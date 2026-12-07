@@ -40,7 +40,7 @@ struct line_definition {
 
 static auto Tokenize(utf8_string_view text) -> std::vector<token>
 {
-    auto static finish_token {[](std::vector<token>& vec, token& token) {
+    static auto finish_token {[](std::vector<token>& vec, token& token) {
         if (token.Type != token_type::None) {
             vec.push_back(token);
         }

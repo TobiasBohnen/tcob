@@ -161,7 +161,7 @@ auto bmp_decoder::get_rgb_data(io::istream& in, size_i size, u16 bitCount, std::
 
     constexpr i64 MaxImageBytes {512ll * 1024ll * 1024ll};
 
-    auto static const safeMul {[](i64 a, i64 b) -> std::optional<i64> {
+    static auto const safeMul {[](i64 a, i64 b) -> std::optional<i64> {
         if (a != 0 && b > (std::numeric_limits<i64>::max() / a)) {
             return std::nullopt;
         }

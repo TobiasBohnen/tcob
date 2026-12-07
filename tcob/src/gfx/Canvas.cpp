@@ -306,7 +306,7 @@ void canvas::border_rect(rect_f const& outer,
     bool const hasBottom {bottom > 0};
     bool const hasLeft {left > 0};
 
-    auto static const clampRad {[](f32 const r, f32 const limit) -> f32 {
+    static auto const clampRad {[](f32 const r, f32 const limit) -> f32 {
         return std::clamp(r, 0.f, limit);
     }};
 
@@ -1359,11 +1359,11 @@ void canvas::set_paint_color(paint& p, color c)
 
 auto canvas::get_font_scale() -> f32
 {
-    static auto Quantize {[](f32 a, f32 d) -> f32 {
+    static auto quantize {[](f32 a, f32 d) -> f32 {
         return (static_cast<f32>(static_cast<i32>((a / d) + 0.5f))) * d;
     }};
 
-    return std::min(Quantize(GetAverageScale(_states->get().XForm.Matrix), 0.01f), 4.0f);
+    return std::min(quantize(GetAverageScale(_states->get().XForm.Matrix), 0.01f), 4.0f);
 }
 
 void canvas::render_text(font* font, std::span<vertex const> verts)

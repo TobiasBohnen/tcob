@@ -399,7 +399,7 @@ static auto DashPolyline(
 
 static auto PolyArea(std::span<canvas_point> pts)
 {
-    static auto const TriArea2 {[](f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy) -> f32 {
+    static auto const triArea2 {[](f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy) -> f32 {
         f32 const abx {bx - ax};
         f32 const aby {by - ay};
         f32 const acx {cx - ax};
@@ -412,7 +412,7 @@ static auto PolyArea(std::span<canvas_point> pts)
     for (usize i {2}; i < pts.size(); ++i) {
         canvas_point const b {pts[i - 1]};
         canvas_point const c {pts[i]};
-        area += TriArea2(a.X, a.Y, b.X, b.Y, c.X, c.Y);
+        area += triArea2(a.X, a.Y, b.X, b.Y, c.X, c.Y);
     }
     return area * 0.5f;
 }
@@ -691,14 +691,14 @@ void path_cache::flatten_paths(bool enforceWinding, std::span<f32 const> dash, f
 
 void path_cache::expand_stroke(f32 w, line_cap lineCap, line_join lineJoin, f32 miterLimit, f32 fringeWidth)
 {
-    static auto CurveDivs {[](f32 r, f32 arc, f32 tol) {
+    static auto curveDivs {[](f32 r, f32 arc, f32 tol) {
         f32 const da {std::acos(r / (r + tol)) * 2.0f};
         return std::max(2, static_cast<i32>(std::ceil(arc / da)));
     }};
 
     f32 const u0 {fringeWidth == 0.0f ? 0.5f : 0.0f};
     f32 const u1 {fringeWidth == 0.0f ? 0.5f : 1.0f};
-    i32 const ncap {CurveDivs(w, TAU_F / 2, _tessTolerance)}; // Calculate divisions per half circle.
+    i32 const ncap {curveDivs(w, TAU_F / 2, _tessTolerance)}; // Calculate divisions per half circle.
 
     w += fringeWidth * 0.5f;
 
@@ -942,7 +942,7 @@ void path_cache::set_tolerances(f32 dist, f32 tess)
 
 auto path_cache::is_degenerate_arc(point_f pos1, point_f pos2, f32 radius) const -> bool
 {
-    static auto DistancePointSegment {[](point_f r, point_f p, point_f q) -> f32 {
+    static auto distancePointSegment {[](point_f r, point_f p, point_f q) -> f32 {
         f32 const pqx {q.X - p.X};
         f32 const pqy {q.Y - p.Y};
         f32       dx {r.X - p.X};
@@ -958,7 +958,7 @@ auto path_cache::is_degenerate_arc(point_f pos1, point_f pos2, f32 radius) const
 
     return _commandPoint.equals(pos1, _distTolerance)
         || pos1.equals(pos2, _distTolerance)
-        || DistancePointSegment(pos1, command_point(), pos2) < _distTolerance * _distTolerance
+        || distancePointSegment(pos1, command_point(), pos2) < _distTolerance * _distTolerance
         || radius < _distTolerance;
 }
 

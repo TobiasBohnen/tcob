@@ -54,7 +54,7 @@ void grid_chart_style::Transition(grid_chart_style& target, grid_chart_style con
 chart_base::chart_base(init const& wi)
     : widget {wi}
 {
-    auto static const calcCount {[](axis const& a) -> usize {
+    static auto const calcCount {[](axis const& a) -> usize {
         if (!a.CustomLabels.empty()) { return a.CustomLabels.size(); }
         if (a.LargeStep <= 0.0f) { return 0; }
         return static_cast<usize>(std::round((a.Max - a.Min) / a.LargeStep)) + 1;

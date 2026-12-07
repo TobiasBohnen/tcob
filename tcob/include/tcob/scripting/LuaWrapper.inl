@@ -485,7 +485,7 @@ inline void wrapper<WrappedType>::index(WrappedType* b, i32 arg)
             }
         }
 
-        _view.push_convert((*b)[static_cast<typename WrappedType::size_type>(arg - 1)]);
+        _view.push_convert((*b)[static_cast<WrappedType::size_type>(arg - 1)]);
     } else {
         _view.push_nil();
     }
@@ -524,7 +524,7 @@ inline void wrapper<WrappedType>::newindex(WrappedType* b, i32 arg)
             }
         }
 
-        (*b)[static_cast<typename WrappedType::size_type>(arg - 1)] = val;
+        (*b)[static_cast<WrappedType::size_type>(arg - 1)] = val;
     } else {
         _view.error("unknown set: %d", arg);
     }
