@@ -66,19 +66,19 @@ template <typename T>
 concept LessEqualComparable = requires(T& t) { { t <= t }; };
 
 template <typename T>
-concept Negatable = requires(T& t) { { -t }; };
+concept Negatable = requires(T& t) { { -t } -> std::same_as<T>; };
 
 template <typename T>
-concept Addable = requires(T& t) { { t + t }; };
+concept Addable = requires(T& t) { { t + t } -> std::same_as<T>; };
 
 template <typename T>
-concept Subtractable = requires(T& t) { { t - t }; };
+concept Subtractable = requires(T& t) { { t - t } -> std::same_as<T>; };
 
 template <typename T>
-concept Multipliable = requires(T& t) { { t* t }; };
+concept Multipliable = requires(T& t) { { t * t } -> std::same_as<T>; };
 
 template <typename T>
-concept Dividable = requires(T& t) { { t / t }; };
+concept Dividable = requires(T& t) { { t / t } -> std::same_as<T>; };
 
 template <typename T>
 concept HasSize = requires(T& t) { { t.size() }; };

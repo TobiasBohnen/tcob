@@ -20,6 +20,7 @@
 #include "tcob/core/Size.hpp"
 #include "tcob/core/StringUtils.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/Canvas.hpp"
 #include "tcob/gfx/Gfx.hpp"
 #include "tcob/gfx/TextFormatter.hpp"
@@ -147,7 +148,7 @@ void widget_painter::draw_text(text_element const& element, rect_f const& rect, 
         rect_f const first {text.get_quad(0).value_or(gfx::text_formatter::quad_definition {}).Rect};
         rect_f const last {text.get_quad(text.QuadCount - 1).value_or(gfx::text_formatter::quad_definition {}).Rect};
 
-        auto const drawLine {[&](point_f p0, point_f p1, point_f offset) {
+        auto const drawLine {[&](point_f p0, point_f p1, vec_f offset) {
             switch (deco.Style) {
             case line_type::Solid:
             case line_type::Double: // drawn twice
@@ -187,16 +188,16 @@ void widget_painter::draw_text(text_element const& element, rect_f const& rect, 
             }
         }};
 
-        point_f offset {rect.top_left()};
+        vec_f offset {rect.left(), rect.top()};
 
         if (deco.Line.Underline) {
             point_f p0 {first.bottom_left()};
             point_f p1 {last.bottom_right()};
             p0.Y = p1.Y = std::max(p0.Y, p1.Y);
-            offset += point_f {0, strokeWidth / 2};
+            offset += vec_f {0, strokeWidth / 2};
             drawLine(p0, p1, offset);
             if (deco.Style == line_type::Double) {
-                offset += point_f {0, strokeWidth * 1.5f};
+                offset += vec_f {0, strokeWidth * 1.5f};
                 drawLine(p0, p1, offset);
             }
         }
@@ -204,10 +205,10 @@ void widget_painter::draw_text(text_element const& element, rect_f const& rect, 
             point_f p0 {first.top_left()};
             point_f p1 {last.top_right()};
             p0.Y = p1.Y = std::min(p0.Y, p1.Y);
-            offset -= point_f {0, strokeWidth / 2};
+            offset -= vec_f {0, strokeWidth / 2};
             drawLine(p0, p1, offset);
             if (deco.Style == line_type::Double) {
-                offset -= point_f {0, strokeWidth * 1.5f};
+                offset -= vec_f {0, strokeWidth * 1.5f};
                 drawLine(p0, p1, offset);
             }
         }
@@ -217,7 +218,7 @@ void widget_painter::draw_text(text_element const& element, rect_f const& rect, 
             p0.Y = p1.Y = (first.center().Y + last.center().Y) / 2;
             drawLine(p0, p1, offset);
             if (deco.Style == line_type::Double) {
-                offset -= point_f {0, strokeWidth * 1.5f};
+                offset -= vec_f {0, strokeWidth * 1.5f};
                 drawLine(p0, p1, offset);
             }
         }
@@ -323,7 +324,7 @@ void widget_painter::draw_tick(tick_element const& element, rect_f const& rect)
     } break;
     case tick_type::Square: {
         f32 const    width {element.Size.calc(std::min(rect.height(), rect.width()))};
-        rect_f const newRect {rect.center() - point_f {width, width} / 2, {width, width}};
+        rect_f const newRect {rect.center() - vec_f {width, width} / 2, {width, width}};
         Fill(_canvas, get_paint(element.Foreground, newRect), [&] {
             _canvas.rect(newRect);
         });
@@ -354,7 +355,7 @@ void widget_painter::draw_item(item_element const& element, rect_f const& rect, 
     draw_text_and_icon(element.Text, contentRect, item.Text, item.Icon, element.IconTextOrder);
 }
 
-void widget_painter::draw_caret(caret_element const& element, rect_f const& rect, point_f offset)
+void widget_painter::draw_caret(caret_element const& element, rect_f const& rect, vec_f offset)
 {
     rect_f r {rect};
     r.Position += offset;

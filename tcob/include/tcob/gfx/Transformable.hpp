@@ -13,6 +13,7 @@
 #include "tcob/core/Property.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::gfx {
 ////////////////////////////////////////////////////////////
@@ -23,14 +24,14 @@ public:
     transformable();
     virtual ~transformable() = default;
 
-    prop<point_f>                       Translation;
+    prop<vec_f>                         Translation;
     prop<degree_f>                      Rotation;
     prop<size_f>                        Scale;
     prop<std::pair<degree_f, degree_f>> Skew;
 
     auto get_transform() const -> transform const&;
 
-    void translate_by(point_f offset);
+    void translate_by(vec_f offset);
     void rotate_by(degree_f angle);
     void scale_by(size_f factor);
     void skew_by(std::pair<degree_f, degree_f> factor);

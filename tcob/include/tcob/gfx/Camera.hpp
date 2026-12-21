@@ -16,6 +16,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/random/Random.hpp"
 #include "tcob/gfx/Gfx.hpp"
 
@@ -37,7 +38,7 @@ public:
     prop<size_f>   Zoom {size_f::One};
     prop<point_f>  Position {point_f::Zero};
     prop<degree_f> Rotation {};
-    prop<point_i>  ViewOffset {};
+    prop<vec_i>    ViewOffset {};
 
     u32 VisibilityMask {0xFFFFFFFF};
 
@@ -51,7 +52,7 @@ public:
 
     void zoom_by(size_f factor);
     void zoom_to(size_f target);
-    void move_by(point_f offset);
+    void move_by(vec_f offset);
     void rotate_by(degree_f degrees);
 
     void look_at(point_f pos);
@@ -97,7 +98,7 @@ public:
 
     void zoom_by(size_f factor);
     void zoom_to(size_f target);
-    void move_by(point_f offset);
+    void move_by(vec_f offset);
     void rotate_by(degree_f degrees);
 
 private:
@@ -106,7 +107,7 @@ private:
 
     // shake
     f32      _trauma {0.0f};
-    point_f  _shakeOffset {point_f::Zero};
+    vec_f    _shakeOffset {vec_f::Zero};
     degree_f _shakeAngle {degree_f {0}};
 
     static constexpr f32 MaxShakePixels {12.0f};

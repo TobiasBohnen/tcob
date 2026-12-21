@@ -19,6 +19,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/Canvas.hpp"
 #include "tcob/gfx/ColorGradient.hpp"
@@ -96,7 +97,7 @@ void dot_matrix_display::on_update(milliseconds /* deltaTime */)
     auto const& dots {*Dots};
     _sortedDots.clear();
     for (i32 idx {0}; idx < dots.count(); ++idx) {
-        _sortedDots[dots[idx]].emplace_back(static_cast<i32>(idx % width), static_cast<i32>(idx / width));
+        _sortedDots[dots[idx]].emplace_back(idx % width, idx / width);
     }
 }
 
@@ -221,8 +222,8 @@ void seven_segment_display::on_draw(widget_painter& painter)
     f32 const width {_style.Size.calc(rect.width())};
     f32 const thickness {width / 4};
 
-    point_f       offset {rect.Position};
-    point_f const lineOffset {1, 0};
+    vec_f       offset {rect.Position.X, rect.Position.Y};
+    vec_f const lineOffset {1, 0};
 
     std::array<point_f, 18> const points {{
         {0, 0},                                       // 01
@@ -331,7 +332,7 @@ void color_picker::on_draw(widget_painter& painter)
     auto  guard {gfx::scoped_canvas_state {canvas}};
 
     canvas.set_scissor(Bounds);
-    canvas.translate(Bounds->Position);
+    canvas.translate(Bounds->Position - point_f::Zero);
 
     size_f const hueSize {_style.HueSelectWidth.calc(Bounds->width()), Bounds->height()};
     size_f const colorSize {Bounds->width() - hueSize.Width, Bounds->height()};

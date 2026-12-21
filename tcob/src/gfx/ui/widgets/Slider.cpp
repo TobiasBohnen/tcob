@@ -12,6 +12,7 @@
 #include "tcob/core/Common.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/ui/Form.hpp"
 #include "tcob/gfx/ui/Style.hpp"
@@ -128,7 +129,7 @@ void slider::on_mouse_button_up(input::mouse::button_event const& ev)
 {
     if (ev.Button != controls().PrimaryMouseButton) { return; }
 
-    _dragOffset = point_i::Zero;
+    _dragOffset = vec_i::Zero;
     _isDragging = false;
 
     if (_overThumb && !hit_test(ev.Position)) {
@@ -146,7 +147,7 @@ void slider::on_mouse_button_down(input::mouse::button_event const& ev)
     if (!_overThumb) {
         calculate_value(screen_to_content(*this, ev.Position));
     } else {
-        _dragOffset = point_i {screen_to_local(*this, ev.Position) - _barRectCache.Thumb.center()};
+        _dragOffset = vec_i {screen_to_local(*this, ev.Position) - _barRectCache.Thumb.center()};
         _isDragging = true;
     }
     ev.Handled = true;
@@ -472,7 +473,7 @@ void range_slider::on_mouse_drag(input::mouse::motion_event const& ev)
 
 void range_slider::on_mouse_button_up(input::mouse::button_event const& ev)
 {
-    _dragOffset = point_i::Zero;
+    _dragOffset = vec_i::Zero;
 
     _min.IsDragging = false;
     _max.IsDragging = false;
@@ -498,19 +499,19 @@ void range_slider::on_mouse_button_down(input::mouse::button_event const& ev)
     if (ev.Button == controls().PrimaryMouseButton) {
         if (*Locked) {
             if (_min.IsOver) {
-                _dragOffset = point_i {mp - _min.Rect.center()};
+                _dragOffset = vec_i {mp - _min.Rect.center()};
             } else {
                 calculate_value(true, screen_to_content(*this, ev.Position));
             }
             _min.IsDragging = true;
         } else {
             if (_min.IsOver && _max.IsOver) {
-                _dragOffset = point_i {mp - _min.Rect.center()};
+                _dragOffset = vec_i {mp - _min.Rect.center()};
             } else if (_min.IsOver) {
-                _dragOffset     = point_i {mp - _min.Rect.center()};
+                _dragOffset     = vec_i {mp - _min.Rect.center()};
                 _min.IsDragging = true;
             } else if (_max.IsOver) {
-                _dragOffset     = point_i {mp - _max.Rect.center()};
+                _dragOffset     = vec_i {mp - _max.Rect.center()};
                 _max.IsDragging = true;
             } else {
                 f64 const distMin {mp.distance_to(_min.Rect.center())};

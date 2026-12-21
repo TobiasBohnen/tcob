@@ -8,6 +8,7 @@
 
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob {
 
@@ -109,6 +110,11 @@ auto constexpr transform::transform_point(point_f point) const -> point_f
 }
 
 void constexpr transform::translate(point_f offset)
+{
+    translate(vec_f {offset.X, offset.Y});
+}
+
+void constexpr transform::translate(vec_f offset)
 {
     Matrix[6] += (Matrix[0] * offset.X) + (Matrix[3] * offset.Y);
     Matrix[7] += (Matrix[1] * offset.X) + (Matrix[4] * offset.Y);

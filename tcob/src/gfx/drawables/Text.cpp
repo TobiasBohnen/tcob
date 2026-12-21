@@ -101,7 +101,7 @@ void text::on_draw_to(render_target& target, transform const& xform)
 auto text::pivot() const -> point_f
 {
     if ((*Pivot).has_value()) {
-        return Bounds->Position + **Pivot;
+        return {Bounds->Position.X + Pivot->X, Bounds->Position.Y + Pivot->Y};
     }
 
     return Bounds->center();

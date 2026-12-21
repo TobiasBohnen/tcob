@@ -22,6 +22,7 @@
 #include "tcob/core/Signal.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/Asset.hpp"
 #include "tcob/core/random/Random.hpp"
 #include "tcob/gfx/Geometry.hpp"
@@ -49,7 +50,7 @@ public:
     min_max<f32> RadialAcceleration;
     min_max<f32> TangentialAcceleration;
 
-    min_max<point_f> Gravity;
+    min_max<vec_f> Gravity;
 
     string             TextureRegion;
     std::vector<color> Colors;
@@ -146,12 +147,12 @@ class TCOB_API particles final {
 public:
     // hot
     std::vector<milliseconds> RemainingLife;
-    std::vector<point_f>      Velocity;
-    std::vector<point_f>      LinearAcceleration;
+    std::vector<vec_f>        Velocity;
+    std::vector<vec_f>        LinearAcceleration;
     std::vector<f32>          LinearDamping;
     std::vector<f32>          RadialAcceleration;
     std::vector<f32>          TangentialAcceleration;
-    std::vector<point_f>      Gravity;
+    std::vector<vec_f>        Gravity;
     std::vector<rect_f>       Bounds;
     std::vector<f32>          Rotation;
     std::vector<f32>          Spin;

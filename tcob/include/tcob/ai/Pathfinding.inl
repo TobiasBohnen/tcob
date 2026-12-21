@@ -17,6 +17,7 @@
 #include "tcob/core/Grid.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::ai::pathfinding {
 
@@ -220,8 +221,8 @@ inline auto astar_minturns::find_path(PathGrid auto&& testGrid, size_i gridExten
     u64 const    area {static_cast<u64>(gridExtent.area()) + 1};
     size_i const stateExtent {gridExtent.Width * DIR_COUNT, gridExtent.Height};
 
-    static auto const idx {[](point_i pos, point_i dir) -> point_i {
-        static constexpr std::array<point_i, 8> DIRS {{{0, 1}, {1, 0}, {0, -1}, {-1, 0}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}};
+    static auto const idx {[](point_i pos, vec_i dir) -> point_i {
+        static constexpr std::array<vec_i, 8> DIRS {{{0, 1}, {1, 0}, {0, -1}, {-1, 0}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}};
         for (i32 i {0}; i < 8; ++i) {
             if (DIRS[i] == dir) { return {(pos.X * DIR_COUNT) + i, pos.Y}; }
         }
@@ -236,7 +237,7 @@ inline auto astar_minturns::find_path(PathGrid auto&& testGrid, size_i gridExten
     for (auto const& neighbor : detail::neighbors(_allowDiagonal, gridExtent, start)) {
         auto const cost {testGrid.get_cost(start, neighbor)};
         if (cost == IMPASSABLE_COST) { continue; }
-        point_i const dir {neighbor - start};
+        vec_i const   dir {neighbor - start};
         state const   next {.Pos = neighbor, .Dir = dir};
         point_i const nidx {idx(neighbor, dir)};
         if (cost < gScore[nidx]) {
@@ -272,7 +273,7 @@ inline auto astar_minturns::find_path(PathGrid auto&& testGrid, size_i gridExten
             auto const cost {testGrid.get_cost(cur.Pos, neighbor)};
             if (cost == IMPASSABLE_COST) { continue; }
 
-            point_i const dir {neighbor - cur.Pos};
+            vec_i const   dir {neighbor - cur.Pos};
             u64 const     turn {dir != cur.Dir ? 1u : 0u};
             u64 const     dg {(turn * area) + cost};
             if (top.G > IMPASSABLE_COST - dg) { continue; }
@@ -573,7 +574,7 @@ inline void flow_field::build(PathGrid auto&& testGrid, size_i gridExtent, point
 
     _finish = finish;
     _cost   = grid<u64> {gridExtent, IMPASSABLE_COST};
-    _flow   = grid<point_i> {gridExtent, INVALID_DIR};
+    _flow   = grid<vec_i> {gridExtent, INVALID_DIR};
 
     std::priority_queue<node, std::vector<node>, std::greater<>> openSet;
 
@@ -594,7 +595,7 @@ inline void flow_field::build(PathGrid auto&& testGrid, size_i gridExtent, point
             u64 const g {_cost[current] + moveCost};
             if (g < _cost[neighbor]) {
                 _cost[neighbor] = g;
-                _flow[neighbor] = {current.X - neighbor.X, current.Y - neighbor.Y};
+                _flow[neighbor] = current - neighbor;
                 openSet.push({.Cost = g, .Pos = neighbor});
             }
         }

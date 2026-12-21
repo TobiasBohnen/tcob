@@ -12,13 +12,13 @@
 #include <vector>
 
 #include "tcob/core/AngleUnits.hpp"
-#include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::gfx {
 
-sprite_animation ::sprite_animation(std::vector<frame> const& frames)
+sprite_animation::sprite_animation(std::vector<frame> const& frames)
     : _frames {frames}
 {
     for (auto const& frame : _frames) {
@@ -26,12 +26,12 @@ sprite_animation ::sprite_animation(std::vector<frame> const& frames)
     }
 }
 
-auto sprite_animation ::operator()(f64 t) const -> string_view
+auto sprite_animation::operator()(f64 t) const -> string_view
 {
     return get_frame_at(duration() * t);
 }
 
-auto sprite_animation ::get_frame_at(milliseconds time) const -> string_view
+auto sprite_animation::get_frame_at(milliseconds time) const -> string_view
 {
     if (_frames.empty()) { return ""; }
 
@@ -43,12 +43,12 @@ auto sprite_animation ::get_frame_at(milliseconds time) const -> string_view
     return _frames.back().Name;
 }
 
-auto sprite_animation ::duration() const -> milliseconds
+auto sprite_animation::duration() const -> milliseconds
 {
     return _duration;
 }
 
-auto sprite_animation ::is_empty() const -> bool
+auto sprite_animation::is_empty() const -> bool
 {
     return _frames.empty();
 }
@@ -113,7 +113,7 @@ auto skeletal_animation::operator()(f64 t) const -> poses
         f32 const   t2 {static_cast<f32>((time - cursor) / duration)};
 
         auto& xf {locals[i]};
-        xf.translate(point_f::Lerp(a.Translation, b.Translation, t2));
+        xf.translate(vec_f::Lerp(a.Translation, b.Translation, t2));
         xf.rotate(radian_f::Lerp(a.Rotation, b.Rotation, t2));
         xf.scale(size_f::Lerp(a.Scale, b.Scale, t2));
     }

@@ -29,7 +29,7 @@ inline void tilemap<G>::setup_quad(pass const& pass, quad& q, point_i coord, til
     auto const& tile {idx != 0 ? Tileset->at(idx) : tile_type {}};
 
     rect_f rect {Grid->layout_tile(tile, coord)};
-    rect.move_by(*Position);
+    rect.move_by(*Position - point_f::Zero);
 
     geometry::set_position(q, rect);
     if (idx == 0) {

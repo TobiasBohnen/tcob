@@ -9,9 +9,11 @@
 #include <array>
 #include <cmath>
 #include <tuple>
+#include <type_traits>
 
 #include "tcob/core/AngleUnits.hpp"
 #include "tcob/core/Serialization.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob {
 
@@ -37,32 +39,6 @@ auto constexpr point<T>::to_array [[nodiscard]] () const -> std::array<T, 2>
 }
 
 template <Arithmetic T>
-template <Arithmetic U>
-auto constexpr point<T>::dot(point<U> const& p) const -> f64
-{
-    return (static_cast<f64>(X) * static_cast<f64>(p.X)) + (static_cast<f64>(Y) * static_cast<f64>(p.Y));
-}
-
-template <Arithmetic T>
-template <Arithmetic U>
-auto constexpr point<T>::cross(point<U> const& p) const -> f64
-{
-    return (static_cast<f64>(X) * static_cast<f64>(p.Y)) - (static_cast<f64>(Y) * static_cast<f64>(p.X));
-}
-
-template <Arithmetic T>
-auto constexpr point<T>::length_squared() const -> f64
-{
-    return dot(*this);
-}
-
-template <Arithmetic T>
-inline auto point<T>::length() const -> f64
-{
-    return std::sqrt(length_squared());
-}
-
-template <Arithmetic T>
 inline auto point<T>::distance_to(point const& p) const -> f64
 {
     return euclidean_distance(*this, p);
@@ -80,22 +56,14 @@ inline auto point<T>::angle_to(point const& p) const -> degree_d
 template <Arithmetic T>
 inline auto point<T>::moved_along(degree_d angle, T distance) const -> point<T>
 {
-    return *this + FromDirection(angle) * distance;
-}
-
-template <Arithmetic T>
-auto constexpr point<T>::as_perpendicular() const -> point<T>
-{
-    return {-Y, X};
-}
-
-template <Arithmetic T>
-inline auto point<T>::as_normalized() const -> point<f64>
-{
-    auto const l {static_cast<f64>(length())};
-    if (l != 0) { return {static_cast<f64>(X) / l, static_cast<f64>(Y) / l}; }
-
-    return {static_cast<f64>(X), static_cast<f64>(Y)};
+    auto const offset {vec_d::FromDirection(angle) * static_cast<f64>(distance)};
+    f64 const  x {static_cast<f64>(X) + offset.X};
+    f64 const  y {static_cast<f64>(Y) + offset.Y};
+    if constexpr (std::is_integral_v<T>) {
+        return {static_cast<T>(std::round(x)), static_cast<T>(std::round(y))};
+    } else {
+        return {static_cast<T>(x), static_cast<T>(y)};
+    }
 }
 
 template <Arithmetic T>
@@ -104,13 +72,6 @@ auto constexpr point<T>::Lerp(point const& from, point const& to, f64 step) -> p
     T const x {helper::lerp(from.X, to.X, step)};
     T const y {helper::lerp(from.Y, to.Y, step)};
     return {x, y};
-}
-
-template <Arithmetic T>
-auto constexpr point<T>::FromDirection(degree_d angle) -> point<T>
-{
-    radian_d const rad {angle - degree_d {90}};
-    return point {point_d {rad.cos(), rad.sin()}.as_normalized()};
 }
 
 template <Arithmetic T>
@@ -123,7 +84,7 @@ auto constexpr point<T>::equals(point<U> const& other, T tol) const -> bool
 }
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator+=(point<T>& left, point<R> const& right) -> point<T>&
+auto constexpr operator+=(point<T>& left, vec<R> const& right) -> point<T>&
 {
     left.X += static_cast<T>(right.X);
     left.Y += static_cast<T>(right.Y);
@@ -132,7 +93,7 @@ auto constexpr operator+=(point<T>& left, point<R> const& right) -> point<T>&
 }
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator+(point<T> const& left, point<R> const& right) -> point<T>
+auto constexpr operator+(point<T> const& left, vec<R> const& right) -> point<T>
 {
     return {left.X + static_cast<T>(right.X), left.Y + static_cast<T>(right.Y)};
 }
@@ -144,7 +105,7 @@ auto constexpr operator-(point<T> const& right) -> point<T>
 }
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator-=(point<T>& left, point<R> const& right) -> point<T>&
+auto constexpr operator-=(point<T>& left, vec<R> const& right) -> point<T>&
 {
     left.X -= static_cast<T>(right.X);
     left.Y -= static_cast<T>(right.Y);
@@ -153,15 +114,15 @@ auto constexpr operator-=(point<T>& left, point<R> const& right) -> point<T>&
 }
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator-(point<T> const& left, point<R> const& right) -> point<T>
+auto constexpr operator-(point<T> const& left, vec<R> const& right) -> point<T>
 {
     return {left.X - static_cast<T>(right.X), left.Y - static_cast<T>(right.Y)};
 }
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator*(point<T> const& left, point<R> const& right) -> point<T>
+auto constexpr operator-(point<T> const& left, point<R> const& right) -> vec<T>
 {
-    return {left.X * static_cast<T>(right.X), left.Y * static_cast<T>(right.Y)};
+    return {left.X - static_cast<T>(right.X), left.Y - static_cast<T>(right.Y)};
 }
 
 template <Arithmetic T, Arithmetic R>
@@ -186,21 +147,6 @@ auto constexpr operator*=(point<T>& left, R right) -> point<T>&
 }
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator*=(point<T>& left, point<R> const& right) -> point<T>&
-{
-    left.X *= static_cast<T>(right.X);
-    left.Y *= static_cast<T>(right.Y);
-
-    return left;
-}
-
-template <Arithmetic T, Arithmetic R>
-auto constexpr operator/(point<T> const& left, point<R> const& right) -> point<T>
-{
-    return {left.X / static_cast<T>(right.X), left.Y / static_cast<T>(right.Y)};
-}
-
-template <Arithmetic T, Arithmetic R>
 auto constexpr operator/(point<T> const& left, R right) -> point<T>
 {
     return {left.X / static_cast<T>(right), left.Y / static_cast<T>(right)};
@@ -211,15 +157,6 @@ auto constexpr operator/=(point<T>& left, R right) -> point<T>&
 {
     left.X /= static_cast<T>(right);
     left.Y /= static_cast<T>(right);
-
-    return left;
-}
-
-template <Arithmetic T, Arithmetic R>
-auto constexpr operator/=(point<T>& left, point<R> const& right) -> point<T>&
-{
-    left.X /= static_cast<T>(right.X);
-    left.Y /= static_cast<T>(right.Y);
 
     return left;
 }

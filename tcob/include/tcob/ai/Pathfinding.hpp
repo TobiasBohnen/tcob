@@ -16,6 +16,7 @@
 #include "tcob/core/Grid.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::ai::pathfinding {
 ////////////////////////////////////////////////////////////
@@ -29,7 +30,7 @@ concept PathGrid =
 ////////////////////////////////////////////////////////////
 
 inline constexpr u64     IMPASSABLE_COST {std::numeric_limits<u64>::max()};
-inline constexpr point_i INVALID_DIR {-2, -2};
+inline constexpr vec_i   INVALID_DIR {-2, -2};
 inline constexpr point_i INVALID_POS {-1, -1};
 
 enum class heuristic : u8 {
@@ -117,7 +118,7 @@ private:
     class TCOB_API state {
     public:
         point_i Pos;
-        point_i Dir;
+        vec_i   Dir;
         auto    operator==(state const& other) const -> bool = default;
     };
 
@@ -265,7 +266,7 @@ public:
 
     void build(PathGrid auto&& testGrid, size_i gridExtent, point_i finish);
 
-    auto direction(point_i from) const -> point_i;
+    auto direction(point_i from) const -> vec_i;
 
     auto path(point_i from) const -> std::vector<point_i>;
 
@@ -283,7 +284,7 @@ private:
     point_i _finish {INVALID_POS};
 
     grid<u64>     _cost {};
-    grid<point_i> _flow {};
+    grid<vec_i>   _flow {};
 };
 
 }

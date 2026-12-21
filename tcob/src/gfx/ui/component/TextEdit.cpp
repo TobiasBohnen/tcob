@@ -13,6 +13,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/StringUtils.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/core/input/Input_Codes.hpp"
 #include "tcob/core/tweening/Tween.hpp"
@@ -87,11 +88,11 @@ void text_edit::draw(widget_painter& painter, rect_f const& rect, text_element c
             size_f size {};
             size.Width  = _formatResult.get_quad(_selectedText.second).value_or(gfx::text_formatter::quad_definition {}).Rect.right() - first.Rect.left();
             size.Height = rect.height() * 0.9f;
-            point_f pos {};
-            pos.X = first.Rect.left();
-            pos.Y = (rect.height() - size.Height) / 2;
+            vec_f off {};
+            off.X = first.Rect.left();
+            off.Y = (rect.height() - size.Height) / 2;
 
-            canvas.rect({pos + rect.Position, size});
+            canvas.rect({rect.Position + off, size});
             canvas.fill();
         }
 

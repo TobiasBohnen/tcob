@@ -15,6 +15,7 @@
 #include "tcob/core/Common.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/physics/B2DShape.hpp"
 #include "tcob/physics/B2DWorld.hpp"
 #include "tcob/physics/Physics.hpp"
@@ -28,7 +29,7 @@ auto body::get_impl() -> detail::b2d_body*
 
 body::body(world& world, detail::b2d_world* b2dWorld, body_transform const& xform, settings const& bodySettings)
     : Type {detail::make_prop<body_type, &detail::b2d_body::get_type, &detail::b2d_body::set_type>(this)}
-    , LinearVelocity {detail::make_prop<point_f, &detail::b2d_body::get_linear_velocity, &detail::b2d_body::set_linear_velocity>(this)}
+    , LinearVelocity {detail::make_prop<vec_f, &detail::b2d_body::get_linear_velocity, &detail::b2d_body::set_linear_velocity>(this)}
     , AngularVelocity {detail::make_prop<radian_f, &detail::b2d_body::get_angular_velocity, &detail::b2d_body::set_angular_velocity>(this)}
     , LinearDamping {detail::make_prop<f32, &detail::b2d_body::get_linear_damping, &detail::b2d_body::set_linear_damping>(this)}
     , AngularDamping {detail::make_prop<f32, &detail::b2d_body::get_angular_damping, &detail::b2d_body::set_angular_damping>(this)}

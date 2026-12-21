@@ -13,6 +13,7 @@
 #include "tcob/core/AngleUnits.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/Polygon.hpp"
 
 namespace tcob::gfx {
@@ -49,13 +50,13 @@ public:
     void intersect_polyline(polyline_span polygon, intersect_callback const& fn) const;
 
 private:
-    auto intersect_segment(point_d const& rd, point_d const& p0, point_d const& p1) const -> std::optional<f64>;
+    auto intersect_segment(vec_d const& rd, point_d const& p0, point_d const& p1) const -> std::optional<f64>;
 
     auto get_result(f64 distance) const -> result;
 
     point_f _origin;
     f64     _maxDistance;
-    point_d _direction;
+    vec_d   _direction;
 };
 
 }

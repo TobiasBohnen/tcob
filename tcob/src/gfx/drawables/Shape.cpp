@@ -23,6 +23,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/ServiceLocator.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/io/FileStream.hpp"
 #include "tcob/core/io/FileSystem.hpp"
 #include "tcob/core/io/Stream.hpp"
@@ -276,7 +277,7 @@ auto rect_shape::aabb() const -> rect_f
     return {{lr.first, tb.first}, {lr.second - lr.first, tb.second - tb.first}};
 }
 
-void rect_shape::move_by(point_f offset)
+void rect_shape::move_by(vec_f offset)
 {
     Bounds = {Bounds->Position + offset, Bounds->Size};
 }
@@ -287,7 +288,7 @@ void rect_shape::on_update(milliseconds deltaTime)
         update_geometry();
     }
 
-    if (TextureScroll != point_f::Zero) {
+    if (TextureScroll != vec_f::Zero) {
         for (auto& kvp : _quads) {
             geometry::scroll_texcoords(kvp.second, *TextureScroll * (deltaTime.count() / 1000.0f));
         }
@@ -338,7 +339,7 @@ auto circle_shape::geometry(isize pass) -> geometry_view
 auto circle_shape::aabb() const -> rect_f
 {
     auto const worldCenter {get_transform() * Center};
-    return {worldCenter - point_f {Radius, Radius},
+    return {worldCenter - vec_f {Radius, Radius},
             {Radius * 2.0f, Radius * 2.0f}};
 }
 
@@ -487,7 +488,7 @@ void poly_shape::clip(poly_shape const& other, clip_mode mode)
     mark_dirty();
 }
 
-void poly_shape::move_by(point_f offset)
+void poly_shape::move_by(vec_f offset)
 {
     Polygons.mutate([&](std::vector<polygon>& polygons) { polygons::move_by(polygons, offset); });
     mark_dirty();
@@ -672,7 +673,7 @@ auto mesh_shape::intersect(ray const& ray) const -> std::vector<ray::result>
     return retValue;
 }
 
-void mesh_shape::move_by(point_f offset)
+void mesh_shape::move_by(vec_f offset)
 {
     for (auto& v : _verts) {
         v.Position += offset;

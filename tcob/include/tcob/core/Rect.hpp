@@ -17,6 +17,7 @@
 #include "tcob/core/Concepts.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob {
 ////////////////////////////////////////////////////////////
@@ -53,7 +54,7 @@ public:
     auto constexpr local_center() const -> point<center_type>;
 
     template <Arithmetic U>
-    void constexpr move_by(point<U> const& point);
+    void constexpr move_by(vec<U> const& offset);
     template <Arithmetic U>
     void constexpr resize_by(size<U> const& size);
 

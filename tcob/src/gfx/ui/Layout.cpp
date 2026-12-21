@@ -561,7 +561,7 @@ void circle_layout::do_layout(size_f size)
 
     for (usize i {0}; i < w.size(); ++i) {
         f32 const  angle {i * angleStep};
-        auto const pos {center + (point_f::FromDirection(radian_f {angle}) * radius)};
+        auto const pos {center + (vec_f::FromDirection(radian_f {angle}) * radius)};
 
         auto const& widget {w[i]};
         f32 const   widgetWidth {widget->RelativeSize->Width * horiSize};

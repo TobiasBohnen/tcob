@@ -15,6 +15,7 @@
 #include "tcob/core/AngleUnits.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/physics/B2DBody.hpp"
 #include "tcob/physics/B2DJoint.hpp"
 #include "tcob/physics/B2DShape.hpp"
@@ -72,8 +73,8 @@ public:
     auto get_type() const -> body_type;
     void set_type(body_type type) const;
 
-    auto get_linear_velocity() const -> point_f;
-    void set_linear_velocity(point_f value) const;
+    auto get_linear_velocity() const -> vec_f;
+    void set_linear_velocity(vec_f value) const;
 
     auto get_angular_velocity() const -> radian_f;
     void set_angular_velocity(radian_f value) const;

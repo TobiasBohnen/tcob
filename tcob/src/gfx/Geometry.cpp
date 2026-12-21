@@ -124,7 +124,7 @@ void set_texcoords(quad& q, pass const& pass, string const& region, bool flipHor
     }
 }
 
-void scroll_texcoords(quad& q, point_f offset)
+void scroll_texcoords(quad& q, vec_f offset)
 {
     f32 const left {q[3].TexCoords.U + offset.X};
     f32 const top {q[3].TexCoords.V + offset.Y};

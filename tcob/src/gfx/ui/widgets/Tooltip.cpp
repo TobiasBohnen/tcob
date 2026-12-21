@@ -6,6 +6,7 @@
 #include "tcob/gfx/ui/widgets/Tooltip.hpp"
 
 #include "tcob/core/Point.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/tweening/Tween.hpp"
 #include "tcob/gfx/ui/Layout.hpp"
 #include "tcob/gfx/ui/UI.hpp"
@@ -65,7 +66,7 @@ void toast::on_toast()
     auto const restPos {Bounds->Position};
     auto const size {Bounds->Size};
 
-    point_f offset {};
+    vec_f offset {};
     if (_corner == corner::BottomLeft || _corner == corner::BottomRight) {
         offset.Y = size.Height;
     } else {

@@ -14,6 +14,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/ui/Form.hpp"
 #include "tcob/gfx/ui/Layout.hpp"
@@ -385,9 +386,9 @@ auto panel::get_scroll_max_offset(orientation orien) const -> f32
     return retValue * 1.05f;
 }
 
-auto panel::scroll_offset() const -> point_f
+auto panel::scroll_offset() const -> vec_f
 {
-    if (!ScrollEnabled) { return point_f::Zero; }
+    if (!ScrollEnabled) { return vec_f::Zero; }
     return {_hScrollbar.current_value() * get_scroll_max_offset(orientation::Horizontal),
             _vScrollbar.current_value() * get_scroll_max_offset(orientation::Vertical)};
 }

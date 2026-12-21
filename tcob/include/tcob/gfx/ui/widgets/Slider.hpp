@@ -4,7 +4,6 @@
 // https://opensource.org/licenses/MIT
 
 #pragma once
-#include "tcob/core/Rect.hpp"
 #include "tcob/tcob_config.hpp"
 
 #include <utility>
@@ -12,6 +11,8 @@
 #include "tcob/core/Common.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Property.hpp"
+#include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/ui/Style.hpp"
 #include "tcob/gfx/ui/UI.hpp"
@@ -68,7 +69,7 @@ private:
 
     bool             _overThumb {false};
     bool             _isDragging {false};
-    point_i          _dragOffset {point_i::Zero};
+    vec_i            _dragOffset {vec_i::Zero};
     scrollbar::rects _barRectCache {};
 
     widget_tweener _tween;
@@ -121,10 +122,10 @@ private:
 
     void calculate_value(bool isMin, point_f mp);
 
-    thumb   _min;
-    thumb   _max;
-    point_i _dragOffset {point_i::Zero};
-    rect_f  _barRectCache {};
+    thumb  _min;
+    thumb  _max;
+    vec_i  _dragOffset {vec_i::Zero};
+    rect_f _barRectCache {};
 
     range_slider::style _style;
 };

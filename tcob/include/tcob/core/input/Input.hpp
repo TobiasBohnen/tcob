@@ -13,6 +13,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Property.hpp"
 #include "tcob/core/Signal.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input_Codes.hpp"
 
 namespace tcob::input {
@@ -123,7 +124,7 @@ public:
         mouse* Mouse {nullptr};
 
         point_i Position {point_i::Zero};
-        point_i RelativeMotion {point_i::Zero};
+        vec_i   RelativeMotion {vec_i::Zero};
     };
 
     struct button_event : event_base {
@@ -138,7 +139,7 @@ public:
     struct wheel_event : event_base {
         mouse* Mouse {nullptr};
 
-        point_f Scroll {point_f::Zero};
+        vec_f   Scroll {vec_f::Zero};
         point_i Position {point_i::Zero};
     };
 

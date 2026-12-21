@@ -57,7 +57,7 @@ image_box::image_box(init const& wi)
         auto targetRect {image_bounds()};
         myCanvas.set_global_alpha(_style.DragAlpha);
         myCanvas.draw_image(Image->Texture.ptr(), Image->TextureRegion,
-                            {*_dragPosition - _dragStart + targetRect.Position, targetRect.Size});
+                            {targetRect.Position + *_dragPosition - _dragStart, targetRect.Size});
     });
 }
 
@@ -155,7 +155,7 @@ void image_box::on_update(milliseconds deltaTime)
 void image_box::on_mouse_drag(input::mouse::motion_event const& ev)
 {
     if (Draggable) {
-        _dragPosition = screen_to_local(*this, ev.Position);
+        _dragPosition = screen_to_local(*this, ev.Position) - point_f::Zero;
         ev.Handled    = true;
     }
 }
@@ -177,7 +177,7 @@ void image_box::on_mouse_button_down(input::mouse::button_event const& ev)
     if (ev.Button != controls().PrimaryMouseButton) { return; }
 
     if (Draggable) {
-        _dragStart = screen_to_local(*this, ev.Position);
+        _dragStart = screen_to_local(*this, ev.Position) - point_f::Zero;
         ev.Handled = true;
     }
 }

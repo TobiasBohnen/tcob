@@ -10,6 +10,7 @@
 
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::procgen {
 ////////////////////////////////////////////////////////////
@@ -31,7 +32,7 @@ void metaball::on_update(milliseconds deltaTime)
 
         Balls.mutate([&](std::vector<ball>& balls) {
             for (auto& b : balls) {
-                if (b.Velocity == point_f::Zero) { continue; }
+                if (b.Velocity == vec_f::Zero) { continue; }
 
                 _dirty = true;
                 b.Position += b.Velocity * dt;

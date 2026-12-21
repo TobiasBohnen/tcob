@@ -18,6 +18,7 @@
 #include "tcob/core/Property.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Signal.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/Gfx.hpp"
 #include "tcob/gfx/ui/Length.hpp"
@@ -141,8 +142,8 @@ private:
     std::vector<param_rect> _paramRectCache;
 
     struct drag_state {
-        uid     NodeID {};
-        point_f Offset {};
+        uid   NodeID {};
+        vec_f Offset {};
     };
     std::optional<drag_state> _drag;
 

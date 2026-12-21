@@ -12,6 +12,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Property.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::procgen {
 ////////////////////////////////////////////////////////////
@@ -21,7 +22,7 @@ public:
     struct ball {
         point_f Position;
         f32     Radius {};
-        point_f Velocity;
+        vec_f   Velocity;
 
         auto operator==(ball const&) const -> bool = default;
     };

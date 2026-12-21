@@ -19,6 +19,7 @@
 #include "tcob/core/AngleUnits.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/StringUtils.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/tweening/TweenFunc.hpp"
 #include "tcob/gfx/Gfx.hpp"
 #include "tcob/gfx/Polygon.hpp"
@@ -63,7 +64,7 @@ auto path2d::Parse(string_view path) -> std::optional<path2d>
             auto const p {getValues(2)};
             if (!p) { return std::nullopt; }
 
-            retValue.move_to(isAbs ? getPoint(p) : getPoint(p) + retValue._lastPoint);
+            retValue.move_to(isAbs ? getPoint(p) : getPoint(p) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y});
             command = isAbs ? 'L' : 'l';
         } break;
         case 'l':
@@ -71,7 +72,7 @@ auto path2d::Parse(string_view path) -> std::optional<path2d>
             auto const p {getValues(2)};
             if (!p) { return std::nullopt; }
 
-            retValue.line_to(isAbs ? getPoint(p) : getPoint(p) + retValue._lastPoint);
+            retValue.line_to(isAbs ? getPoint(p) : getPoint(p) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y});
         } break;
         case 'h':
         case 'H': {
@@ -92,8 +93,8 @@ auto path2d::Parse(string_view path) -> std::optional<path2d>
             auto const cpv {getValues(2)};
             auto const endv {getValues(2)};
             if (!cpv || !endv) { return std::nullopt; }
-            point_f const cp {isAbs ? getPoint(cpv) : getPoint(cpv) + retValue._lastPoint};
-            point_f const end {isAbs ? getPoint(endv) : getPoint(endv) + retValue._lastPoint};
+            point_f const cp {isAbs ? getPoint(cpv) : getPoint(cpv) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
+            point_f const end {isAbs ? getPoint(endv) : getPoint(endv) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
 
             retValue.quad_bezier_to(cp, end);
         } break;
@@ -101,7 +102,7 @@ auto path2d::Parse(string_view path) -> std::optional<path2d>
         case 'T': {
             auto const endv {getValues(2)};
             if (!endv) { return std::nullopt; }
-            point_f const end {isAbs ? getPoint(endv) : getPoint(endv) + retValue._lastPoint};
+            point_f const end {isAbs ? getPoint(endv) : getPoint(endv) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
             point_f const cp {(2 * retValue._lastPoint.X) - retValue._lastQuadControlPoint.X, (2 * retValue._lastPoint.Y) - retValue._lastQuadControlPoint.Y};
 
             retValue.quad_bezier_to(cp, end);
@@ -112,9 +113,9 @@ auto path2d::Parse(string_view path) -> std::optional<path2d>
             auto const cp1v {getValues(2)};
             auto const endv {getValues(2)};
             if (!cp0v || !cp1v || !endv) { return std::nullopt; }
-            auto const cp0 {isAbs ? getPoint(cp0v) : getPoint(cp0v) + retValue._lastPoint};
-            auto const cp1 {isAbs ? getPoint(cp1v) : getPoint(cp1v) + retValue._lastPoint};
-            auto const end {isAbs ? getPoint(endv) : getPoint(endv) + retValue._lastPoint};
+            auto const cp0 {isAbs ? getPoint(cp0v) : getPoint(cp0v) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
+            auto const cp1 {isAbs ? getPoint(cp1v) : getPoint(cp1v) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
+            auto const end {isAbs ? getPoint(endv) : getPoint(endv) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
 
             retValue.cubic_bezier_to(cp0, cp1, end);
         } break;
@@ -124,8 +125,8 @@ auto path2d::Parse(string_view path) -> std::optional<path2d>
             auto const endv {getValues(2)};
             if (!cp1v || !endv) { return std::nullopt; }
             point_f const cp0 {(2 * retValue._lastPoint.X) - retValue._lastCubicControlPoint.X, (2 * retValue._lastPoint.Y) - retValue._lastCubicControlPoint.Y};
-            auto const    cp1 {isAbs ? getPoint(cp1v) : getPoint(cp1v) + retValue._lastPoint};
-            auto const    end {isAbs ? getPoint(endv) : getPoint(endv) + retValue._lastPoint};
+            auto const    cp1 {isAbs ? getPoint(cp1v) : getPoint(cp1v) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
+            auto const    end {isAbs ? getPoint(endv) : getPoint(endv) + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
 
             retValue.cubic_bezier_to(cp0, cp1, end);
         } break;
@@ -134,7 +135,7 @@ auto path2d::Parse(string_view path) -> std::optional<path2d>
             auto const valv {getValues(7)};
             if (!valv) { return std::nullopt; }
             auto const&   val {*valv};
-            point_f const end {isAbs ? point_f {val[5], val[6]} : point_f {val[5], val[6]} + retValue._lastPoint};
+            point_f const end {isAbs ? point_f {val[5], val[6]} : point_f {val[5], val[6]} + vec_f {retValue._lastPoint.X, retValue._lastPoint.Y}};
 
             retValue.arc_to(val[0], val[1], degree_f {val[2]}, val[3] > 1e-6, val[4] > 1e-6, end);
         } break;

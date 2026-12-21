@@ -21,6 +21,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Transform.hpp"
 #include "tcob/core/TypeFactory.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/Asset.hpp"
 #include "tcob/gfx/Geometry.hpp"
 #include "tcob/gfx/Gfx.hpp"
@@ -81,15 +82,15 @@ class TCOB_API rect_shape final : public shape {
 public:
     rect_shape();
 
-    prop<rect_f>  Bounds;
-    prop<point_f> TextureScroll;
+    prop<rect_f> Bounds;
+    prop<vec_f>  TextureScroll;
 
     auto geometry(isize pass) -> geometry_view override;
     auto aabb() const -> rect_f override;
 
     auto intersect(ray const& ray) const -> std::vector<ray::result> override;
 
-    void move_by(point_f offset);
+    void move_by(vec_f offset);
 
 protected:
     void on_update(milliseconds deltaTime) override;
@@ -143,7 +144,7 @@ public:
 
     void clip(poly_shape const& other, clip_mode mode);
 
-    void move_by(point_f offset);
+    void move_by(vec_f offset);
 
 protected:
     void on_update(milliseconds deltaTime) override;
@@ -164,15 +165,15 @@ private:
 class TCOB_API mesh_shape final : public shape {
 public:
     void set(std::span<vertex const> verts, std::span<u32 const> inds);
-    auto load [[nodiscard]] (path const& file) noexcept -> bool;
-    auto load [[nodiscard]] (io::istream& in, string const& ext) noexcept -> bool;
+    auto load [[nodiscard]](path const& file) noexcept -> bool;
+    auto load [[nodiscard]](io::istream& in, string const& ext) noexcept -> bool;
 
     auto geometry(isize pass) -> geometry_view override;
     auto aabb() const -> rect_f override;
 
     auto intersect(ray const& ray) const -> std::vector<ray::result> override;
 
-    void move_by(point_f offset);
+    void move_by(vec_f offset);
 
 protected:
     void on_update(milliseconds deltaTime) override;

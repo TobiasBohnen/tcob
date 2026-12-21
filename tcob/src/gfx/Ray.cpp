@@ -13,6 +13,7 @@
 #include "tcob/core/AngleUnits.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/Polygon.hpp"
 
 namespace tcob::gfx {
@@ -22,7 +23,7 @@ f32 constexpr epsilon {std::numeric_limits<f32>::epsilon()};
 ray::ray(point_f origin, degree_f direction, f64 maxDistance)
     : _origin {origin}
     , _maxDistance {maxDistance}
-    , _direction {point_d::FromDirection(direction)}
+    , _direction {vec_d::FromDirection(direction)}
 {
 }
 
@@ -53,9 +54,9 @@ void ray::intersect_rect(point_f topLeft, point_f topRight, point_f bottomLeft, 
 
 void ray::intersect_circle(point_f const& center, f64 radius, intersect_callback const& fn) const
 {
-    point_d const oc {_origin - center};
-    f64 const     b {2.0 * oc.dot(_direction)};
-    f64 const     c {oc.dot(oc) - (radius * radius)};
+    vec_d const oc {_origin - center};
+    f64 const   b {2.0 * oc.dot(_direction)};
+    f64 const   c {oc.dot(oc) - (radius * radius)};
 
     f64 const discr {(b * b) - (4.0 * c)};
     if (discr < 0) { return; }
@@ -95,17 +96,17 @@ void ray::intersect_polyline(polyline_span polygon, intersect_callback const& fn
     }
 }
 
-auto ray::intersect_segment(point_d const& rd, point_d const& p0, point_d const& p1) const -> std::optional<f64>
+auto ray::intersect_segment(vec_d const& rd, point_d const& p0, point_d const& p1) const -> std::optional<f64>
 {
     point_d const ro {_origin};
-    point_d const seg {p1 - p0};
-    point_d const segPerp {seg.as_perpendicular()};
+    vec_d const   seg {p1 - p0};
+    vec_d const   segPerp {seg.as_perpendicular()};
 
     f64 const denom {segPerp.dot(rd)};
     if (std::abs(denom) < epsilon) { return std::nullopt; }
 
-    point_d const d {p0 - ro};
-    f64 const     distance {segPerp.dot(d) / denom};
+    vec_d const d {p0 - ro};
+    f64 const   distance {segPerp.dot(d) / denom};
     if (distance < 0.0 || distance > _maxDistance) { return std::nullopt; }
 
     f64 const s {rd.as_perpendicular().dot(d) / denom};

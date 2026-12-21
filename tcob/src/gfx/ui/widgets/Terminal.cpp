@@ -19,6 +19,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/StringUtils.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/core/io/Stream.hpp"
 #include "tcob/core/tweening/Tween.hpp"
@@ -345,8 +346,8 @@ void terminal::on_draw(widget_painter& painter)
 
     // cursor
     if (_cursorVisible) {
-        rect_f        caretRect {rect};
-        point_f const offset {static_cast<f32>(_currentCursor.X) * fontWidth, static_cast<f32>(_currentCursor.Y) * fontHeight};
+        rect_f      caretRect {rect};
+        vec_f const offset {static_cast<f32>(_currentCursor.X) * fontWidth, static_cast<f32>(_currentCursor.Y) * fontHeight};
         caretRect.Size.Height = fontHeight;
         painter.draw_caret(_style.Caret, caretRect, offset);
     }

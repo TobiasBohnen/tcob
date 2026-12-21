@@ -151,7 +151,7 @@ auto polygons::info(polyline_span polyline) -> polygon::information
     return GetPolyInfo(polyline);
 }
 
-void polygons::move_by(std::span<polygon> polygons, point_f offset)
+void polygons::move_by(std::span<polygon> polygons, vec_f offset)
 {
     for (auto& polygon : polygons) {
         for (auto& p : polygon.Outline) { p += offset; }

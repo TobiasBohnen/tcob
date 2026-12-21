@@ -13,6 +13,7 @@
 #include "tcob/core/Property.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/ui/Form.hpp"
 #include "tcob/gfx/ui/Style.hpp"
@@ -194,11 +195,12 @@ auto widget::hit_test_bounds() const -> rect_f
     return retValue;
 }
 
-auto widget::form_offset() const -> point_f
+auto widget::form_offset() const -> vec_f
 {
-    point_f retValue {point_f::Zero};
+    vec_f retValue {vec_f::Zero};
     if (_parent) {
-        retValue += _parent->content_bounds().Position
+        auto const cb {_parent->content_bounds().Position};
+        retValue += vec_f {cb.X, cb.Y}
             + _parent->form_offset()
             - _parent->scroll_offset();
     }

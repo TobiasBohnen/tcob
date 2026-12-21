@@ -27,6 +27,7 @@
 #include "tcob/core/Size.hpp"
 #include "tcob/core/TaskManager.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/random/Random.hpp"
 #include "tcob/gfx/Geometry.hpp"
 #include "tcob/gfx/Gfx.hpp"
@@ -63,12 +64,12 @@ void particles::reserve(isize count)
 void particles::push_back()
 {
     RemainingLife.emplace_back(0);
-    Velocity.push_back(point_f::Zero);
-    LinearAcceleration.push_back(point_f::Zero);
+    Velocity.push_back(vec_f::Zero);
+    LinearAcceleration.push_back(vec_f::Zero);
     LinearDamping.push_back(0.0f);
     RadialAcceleration.push_back(0.0f);
     TangentialAcceleration.push_back(0.0f);
-    Gravity.push_back(point_f::Zero);
+    Gravity.push_back(vec_f::Zero);
     Bounds.push_back(rect_f::Zero);
     Rotation.push_back(0.0f);
     Spin.push_back(0.0f);
@@ -224,7 +225,7 @@ void particle_system::on_update(milliseconds deltaTime)
                 auto& origin {Particles.Origin[i]};
 
                 point_f const c {bounds.center()};
-                point_f       p {c - origin};
+                vec_f         p {c - origin};
                 f64 const     len {p.length()};
                 if (len > 0.0) { p /= len; }
 
@@ -308,6 +309,11 @@ static auto minmax_rng(min_max<point_f> const& range, auto&& rng) -> point_f
     return point_f {rng(range.first.X, range.second.X), rng(range.first.Y, range.second.Y)};
 }
 
+static auto minmax_rng(min_max<vec_f> const& range, auto&& rng) -> vec_f
+{
+    return vec_f {rng(range.first.X, range.second.X), rng(range.first.Y, range.second.Y)};
+}
+
 static auto minmax_rng(min_max<degree_f> const& range, auto&& rng) -> degree_f
 {
     return degree_f {rng(range.first.Value, range.second.Value)};
@@ -384,7 +390,7 @@ void particle_emitter::emit(particle_system& system, milliseconds deltaTime)
 
         p.UVRegion[idx] = texRegion;
 
-        auto const dir {point_f::FromDirection(minmax_rng(tmpl.Direction, _rng))};
+        auto const dir {vec_f::FromDirection(minmax_rng(tmpl.Direction, _rng))};
         p.Velocity[idx]               = dir * minmax_rng(tmpl.Speed, _rng);
         p.LinearAcceleration[idx]     = dir * minmax_rng(tmpl.LinearAcceleration, _rng);
         p.LinearDamping[idx]          = minmax_rng(tmpl.LinearDamping, _rng);

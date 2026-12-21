@@ -22,6 +22,7 @@
 #include "tcob/core/ServiceLocator.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/RenderTarget.hpp"
 #include "tcob/gfx/drawables/Drawable.hpp"
@@ -243,7 +244,7 @@ void form_base::change_cursor_mode(cursor_mode mode)
     Cursor->ActiveMode = newMode;
 
     size_f const off {Cursor->bounds().Size};
-    TooltipOffset = point_f {off.Width, off.Height};
+    TooltipOffset = vec_f {off.Width, off.Height};
 }
 
 auto form_base::last_mouse_position() const -> point_i
@@ -361,7 +362,7 @@ void form_base::on_draw_to(gfx::render_target& target, transform const& xform)
     // tooltip
     if (_isTooltipVisible && _topWidget && _topWidget->Tooltip) {
         auto ttBounds {*_topWidget->Tooltip->Bounds};
-        ttBounds.Position = point_f {_mousePos} - Bounds->Position + TooltipOffset;
+        ttBounds.Position = point_f {_mousePos} - vec_f {Bounds->Position.X, Bounds->Position.Y} + TooltipOffset;
         if (ttBounds.right() > Bounds->right()) { ttBounds.Position.X -= ttBounds.width() + TooltipOffset.X; }
         if (ttBounds.bottom() > Bounds->bottom()) { ttBounds.Position.Y -= ttBounds.height() + TooltipOffset.Y; }
         _topWidget->Tooltip->Bounds = ttBounds;

@@ -15,6 +15,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/Gfx.hpp"
 
 namespace tcob::gfx {
@@ -76,7 +77,7 @@ namespace geometry {
     TCOB_API void set_texcoords(quad& q, texture_region const& region, bool flipHorizontally = false, bool flipVertically = false);
     TCOB_API void set_texcoords(quad& q, pass const& pass, string const& region, bool flipHorizontally = false, bool flipVertically = false);
 
-    TCOB_API void scroll_texcoords(quad& q, point_f offset);
+    TCOB_API void scroll_texcoords(quad& q, vec_f offset);
 
     TCOB_API auto get_indices(usize quadCount) -> std::vector<u32>;
     TCOB_API auto flatten(std::span<quad const> quads) -> std::span<vertex const>;

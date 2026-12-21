@@ -15,6 +15,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/RenderTarget.hpp"
 
 namespace tcob::gfx {
@@ -50,7 +51,7 @@ auto camera::rebuild_transform() const -> transform
         xform.rotate_at(*Rotation, center);
     }
     if (Position != point_f::Zero) {
-        xform.translate({-Position->X, -Position->Y});
+        xform.translate(vec_f {-Position->X, -Position->Y});
     }
     return xform;
 }
@@ -62,7 +63,7 @@ auto camera::matrix() const -> mat4
 
 auto camera::viewport() const -> rect_i
 {
-    return {*ViewOffset, *_parent.Size};
+    return {{ViewOffset->X, ViewOffset->Y}, *_parent.Size};
 }
 
 auto camera::transformed_viewport() const -> rect_f
@@ -80,7 +81,7 @@ void camera::zoom_to(size_f target)
     Zoom = target;
 }
 
-void camera::move_by(point_f offset)
+void camera::move_by(vec_f offset)
 {
     Position = (*Position + offset);
 }
@@ -92,15 +93,15 @@ void camera::rotate_by(degree_f degrees)
 
 void camera::look_at(point_f pos)
 {
-    auto const    size {size_f {*_parent.Size}};
-    point_f const half {size.Width / 2.0f, size.Height / 2.0f};
+    auto const  size {size_f {*_parent.Size}};
+    vec_f const half {size.Width / 2.0f, size.Height / 2.0f};
     Position = pos - half;
 }
 
 auto camera::get_look_at() const -> point_f
 {
     auto const size {size_f {*_parent.Size}};
-    return *Position + point_f {size.Width / 2.0f, size.Height / 2.0f};
+    return *Position + vec_f {size.Width / 2.0f, size.Height / 2.0f};
 }
 
 void camera::reset()
@@ -125,7 +126,7 @@ auto camera::convert_world_to_screen(rect_f const& rect) const -> rect_i
     }
 
     auto const    xform {get_transform()};
-    point_f const off {*ViewOffset};
+    vec_f const   off {*ViewOffset};
     point_f const tl {rect.top_left()};
     point_f const br {rect.bottom_right()};
 
@@ -232,7 +233,7 @@ void camera_controller::zoom_to(size_f target)
     _origin.Zoom = target;
 }
 
-void camera_controller::move_by(point_f offset)
+void camera_controller::move_by(vec_f offset)
 {
     _origin.Position += offset;
 }
@@ -270,10 +271,10 @@ void camera_controller::update(milliseconds deltaTime)
     if (_trauma > 0.0f) {
         _trauma = std::max(0.0f, _trauma - static_cast<f32>(TraumaDecay * deltaTime.count() / 1000.0));
         f32 const shake {_trauma * _trauma};
-        _shakeOffset = point_f {_rng(-1.0f, 1.0f) * MaxShakePixels * shake, _rng(-1.0f, 1.0f) * MaxShakePixels * shake};
+        _shakeOffset = vec_f {_rng(-1.0f, 1.0f) * MaxShakePixels * shake, _rng(-1.0f, 1.0f) * MaxShakePixels * shake};
         _shakeAngle  = degree_f {_rng(-1.0f, 1.0f) * MaxShakeDegrees * shake};
     } else {
-        _shakeOffset = point_f::Zero;
+        _shakeOffset = vec_f::Zero;
         _shakeAngle  = degree_f {0};
     }
 

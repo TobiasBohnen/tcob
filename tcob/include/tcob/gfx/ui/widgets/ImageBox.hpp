@@ -9,10 +9,10 @@
 #include <optional>
 
 #include "tcob/core/Common.hpp"
-#include "tcob/core/Point.hpp"
 #include "tcob/core/Property.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Signal.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/Gfx.hpp"
 #include "tcob/gfx/animation/Animation.hpp"
@@ -65,8 +65,8 @@ private:
 
     image_box::style _style;
 
-    point_f                _dragStart {point_f::Zero};
-    std::optional<point_f> _dragPosition {std::nullopt};
+    vec_f                _dragStart {vec_f::Zero};
+    std::optional<vec_f> _dragPosition {std::nullopt};
 
     animation_tweener _animationTween;
     scoped_connection _drawOverlayCon;

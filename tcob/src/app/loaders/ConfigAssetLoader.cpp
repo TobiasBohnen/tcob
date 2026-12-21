@@ -18,11 +18,11 @@
 #include "tcob/audio/Sound.hpp"
 #include "tcob/audio/synth/SoundFont.hpp"
 #include "tcob/core/Logger.hpp"
-#include "tcob/core/Point.hpp"
 #include "tcob/core/ServiceLocator.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/StringUtils.hpp"
 #include "tcob/core/TaskManager.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/AssetGroup.hpp"
 #include "tcob/core/assets/AssetLoader.hpp"
 #include "tcob/core/assets/Assets.hpp"
@@ -394,7 +394,7 @@ void cfg_cursor_loader::prepare()
             if (object modesSection; assetSection.try_get(modesSection, API::Cursor::modes)) {
                 for (auto const& [mk, mv] : modesSection) {
                     if (object modeSection; mv.try_get(modeSection)) {
-                        def.assetPtr->add_mode(mk, modeSection["hotspot"].as<point_i>());
+                        def.assetPtr->add_mode(mk, modeSection["hotspot"].as<vec_i>());
                     }
                 }
             }

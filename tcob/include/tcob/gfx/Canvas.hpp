@@ -38,6 +38,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/Asset.hpp"
 #include "tcob/gfx/ColorGradient.hpp"
 #include "tcob/gfx/Font.hpp"
@@ -201,19 +202,19 @@ public:
     void stroke_line(point_f from, point_f to);
 
     // Paints
-    auto create_linear_gradient [[nodiscard]] (point_f s, point_f e, color_gradient const& gradient) -> paint;
-    auto create_box_gradient [[nodiscard]] (rect_f const& rect, f32 r, f32 f, color_gradient const& gradient) -> paint;
-    auto create_radial_gradient [[nodiscard]] (point_f c, f32 inr, f32 outr, color_gradient const& gradient) -> paint;
-    auto create_radial_gradient [[nodiscard]] (point_f c, f32 inr, f32 outr, size_f scale, color_gradient const& gradient) -> paint;
+    auto create_linear_gradient [[nodiscard]](point_f s, point_f e, color_gradient const& gradient) -> paint;
+    auto create_box_gradient [[nodiscard]](rect_f const& rect, f32 r, f32 f, color_gradient const& gradient) -> paint;
+    auto create_radial_gradient [[nodiscard]](point_f c, f32 inr, f32 outr, color_gradient const& gradient) -> paint;
+    auto create_radial_gradient [[nodiscard]](point_f c, f32 inr, f32 outr, size_f scale, color_gradient const& gradient) -> paint;
     auto create_conic_gradient(point_f center, color_gradient const& gradient) -> paint;
-    auto create_image_pattern [[nodiscard]] (point_f c, size_f e, degree_f angle, texture* image, f32 alpha) -> paint;
+    auto create_image_pattern [[nodiscard]](point_f c, size_f e, degree_f angle, texture* image, f32 alpha) -> paint;
 
     // Image
     void draw_image(texture* image, string const& region, rect_f const& rect);
     void draw_nine_patch(texture* image, string const& region, rect_f const& rect, rect_f const& center, rect_f const& localCenterUV);
 
     // Transforms
-    void translate(point_f c);
+    void translate(vec_f c);
     void rotate(degree_f angle);
     void rotate_at(degree_f angle, point_f p);
     void scale(size_f scale);

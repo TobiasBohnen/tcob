@@ -12,6 +12,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/Gfx.hpp"
 
 namespace tcob::gfx {
@@ -50,7 +51,7 @@ public:
 
     auto info() const -> information;
 
-    auto earcut [[nodiscard]] () const -> std::vector<u32>;
+    auto earcut [[nodiscard]]() const -> std::vector<u32>;
 
     void apply_transform(transform const& xform);
 
@@ -68,7 +69,7 @@ namespace polygons {
     TCOB_API auto info(std::span<polygon const> polygons) -> polygon::information;
     TCOB_API auto info(polyline_span polyline) -> polygon::information;
 
-    TCOB_API void move_by(std::span<polygon> polygons, point_f offset);
+    TCOB_API void move_by(std::span<polygon> polygons, vec_f offset);
 
     TCOB_API void clip(std::vector<polygon>& polygons, std::span<polygon const> other, clip_mode mode);
     TCOB_API void offset(std::vector<polygon>& polygons, f64 delta, offset_join join);

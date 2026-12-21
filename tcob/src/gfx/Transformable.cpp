@@ -11,6 +11,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::gfx {
 
@@ -29,9 +30,9 @@ auto transformable::get_transform() const -> transform const&
     return _transform;
 }
 
-void transformable::translate_by(point_f offset)
+void transformable::translate_by(vec_f offset)
 {
-    Translation += offset;
+    Translation = *Translation + offset;
 }
 
 void transformable::rotate_by(degree_f angle)
@@ -68,7 +69,7 @@ void transformable::update_transform() const
     if (Scale != size_f::One) { _transform.scale_at(Scale, p); }
     if (Rotation != degree_f {0}) { _transform.rotate_at(*Rotation, p); }
     if (Skew->first != 0 || Skew->second != 0) { _transform.skew_at(*Skew, p); }
-    if (Translation != point_f::Zero) { _transform.translate(Translation); }
+    if (Translation != vec_f::Zero) { _transform.translate(Translation); }
 }
 
 void transformable::reset_transform()
@@ -76,7 +77,7 @@ void transformable::reset_transform()
     _transform.to_identity();
     Rotation    = degree_f {0};
     Scale       = size_f::One;
-    Translation = point_f::Zero;
+    Translation = vec_f::Zero;
     Skew        = {degree_f {0.0f}, degree_f {0.0f}};
     mark_transform_dirty();
 }

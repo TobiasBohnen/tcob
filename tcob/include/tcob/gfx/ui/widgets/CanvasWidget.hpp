@@ -15,6 +15,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/Canvas.hpp"
 #include "tcob/gfx/Font.hpp"
 #include "tcob/gfx/Gfx.hpp"
@@ -86,7 +87,7 @@ public:
     void draw_image(gfx::texture* image, string const& region, rect_f const& rect);
 
     // Transforms
-    void translate(point_f c);
+    void translate(vec_f c);
     void rotate(degree_f angle);
     void rotate_at(degree_f angle, point_f p);
     void scale(size_f scale);

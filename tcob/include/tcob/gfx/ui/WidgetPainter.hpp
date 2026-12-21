@@ -11,10 +11,10 @@
 #include <stack>
 
 #include "tcob/core/Common.hpp"
-#include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/Canvas.hpp"
 #include "tcob/gfx/Gfx.hpp"
 #include "tcob/gfx/TextFormatter.hpp"
@@ -48,7 +48,7 @@ public:
 
     void draw_tick(tick_element const& element, rect_f const& rect);
     void draw_item(item_element const& element, rect_f const& rect, item const& item);
-    void draw_caret(caret_element const& element, rect_f const& rect, point_f offset);
+    void draw_caret(caret_element const& element, rect_f const& rect, vec_f offset);
 
     auto draw_bar(bar_element const& element, rect_f const& rect, bar_element::context const& barCtx) -> rect_f;
     auto draw_thumb(thumb_element const& element, rect_f const& rect, thumb_element::context const& thumbCtx) -> rect_f;

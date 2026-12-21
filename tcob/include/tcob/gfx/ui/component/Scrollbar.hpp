@@ -9,6 +9,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Signal.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/ui/UI.hpp"
 #include "tcob/gfx/ui/WidgetPainter.hpp"
 #include "tcob/gfx/ui/component/StyleElements.hpp"
@@ -52,10 +53,10 @@ private:
 
     void calculate_value(point_f mp);
 
-    bool    _isDragging {false};
-    bool    _overThumb {false};
-    bool    _overBar {false};
-    point_f _dragOffset {point_f::Zero};
+    bool  _isDragging {false};
+    bool  _overThumb {false};
+    bool  _overBar {false};
+    vec_f _dragOffset {vec_f::Zero};
 
     orientation    _orien;
     widget_tweener _tween;

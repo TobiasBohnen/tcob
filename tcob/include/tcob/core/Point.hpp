@@ -14,6 +14,7 @@
 #include "tcob/core/AngleUnits.hpp"
 #include "tcob/core/Common.hpp"
 #include "tcob/core/Concepts.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob {
 ////////////////////////////////////////////////////////////
@@ -31,32 +32,20 @@ public:
 
     auto constexpr to_array [[nodiscard]] () const -> std::array<T, 2>;
 
-    template <Arithmetic U = T>
-    auto constexpr dot(point<U> const& p) const -> f64;
-    template <Arithmetic U = T>
-    auto constexpr cross(point<U> const& p) const -> f64;
-
-    auto length() const -> f64;
-    auto constexpr length_squared() const -> f64;
     auto distance_to(point const& p) const -> f64;
 
     auto angle_to(point const& p) const -> degree_d;
-    auto moved_along(degree_d angle, T distance) const -> point<T>;
-
-    auto constexpr as_perpendicular() const -> point;
-    auto as_normalized() const -> point<f64>;
+    auto moved_along(degree_d angle, T distance) const -> point;
 
     template <Arithmetic U = T>
     auto constexpr equals(point<U> const& other, T tol) const -> bool;
 
     static auto constexpr Lerp(point const& from, point const& to, f64 step) -> point;
-    static auto constexpr FromDirection(degree_d angle) -> point;
 
     T X {0};
     T Y {0};
 
     static point const Zero;
-    static point const One;
 
     static auto constexpr Members();
 };
@@ -64,31 +53,28 @@ public:
 template <Arithmetic T>
 point<T> const point<T>::Zero = {0, 0};
 
-template <Arithmetic T>
-point<T> const point<T>::One = {1, 1};
-
 using point_i = point<i32>;
 using point_u = point<u32>;
 using point_f = point<f32>;
 using point_d = point<f64>;
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator+=(point<T>& left, point<R> const& right) -> point<T>&;
+auto constexpr operator+=(point<T>& left, vec<R> const& right) -> point<T>&;
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator+(point<T> const& left, point<R> const& right) -> point<T>;
+auto constexpr operator+(point<T> const& left, vec<R> const& right) -> point<T>;
 
 template <Arithmetic T>
 auto constexpr operator-(point<T> const& right) -> point<T>;
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator-=(point<T>& left, point<R> const& right) -> point<T>&;
+auto constexpr operator-=(point<T>& left, vec<R> const& right) -> point<T>&;
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator-(point<T> const& left, point<R> const& right) -> point<T>;
+auto constexpr operator-(point<T> const& left, vec<R> const& right) -> point<T>;
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator*(point<T> const& left, point<R> const& right) -> point<T>;
+auto constexpr operator-(point<T> const& left, point<R> const& right) -> vec<T>;
 
 template <Arithmetic T, Arithmetic R>
 auto constexpr operator*(point<T> const& left, R right) -> point<T>;
@@ -100,19 +86,10 @@ template <Arithmetic T, Arithmetic R>
 auto constexpr operator*=(point<T>& left, R right) -> point<T>&;
 
 template <Arithmetic T, Arithmetic R>
-auto constexpr operator*=(point<T>& left, point<R> const& right) -> point<T>&;
-
-template <Arithmetic T, Arithmetic R>
-auto constexpr operator/(point<T> const& left, point<R> const& right) -> point<T>;
-
-template <Arithmetic T, Arithmetic R>
 auto constexpr operator/(point<T> const& left, R right) -> point<T>;
 
 template <Arithmetic T, Arithmetic R>
 auto constexpr operator/=(point<T>& left, R right) -> point<T>&;
-
-template <Arithmetic T, Arithmetic R>
-auto constexpr operator/=(point<T>& left, point<R> const& right) -> point<T>&;
 
 template <Arithmetic T, Arithmetic R>
 auto constexpr operator==(point<T> const& left, point<R> const& right) -> bool;

@@ -10,6 +10,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/ServiceLocator.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/Geometry.hpp"
 #include "tcob/gfx/Gfx.hpp"
@@ -37,7 +38,7 @@ cursor::cursor()
     geometry::set_color(_quad, colors::White);
 }
 
-void cursor::add_mode(string const& name, point_i hotspot)
+void cursor::add_mode(string const& name, vec_i hotspot)
 {
     _modes[name] = {hotspot};
 }

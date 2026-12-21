@@ -13,6 +13,7 @@
 
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob {
 ////////////////////////////////////////////////////////////
@@ -295,10 +296,10 @@ inline auto quadtree<T, SplitThreshold, MaxDepth>::node::ComputeRect(rect_f cons
     auto const& origin {rect.Position};
     auto const  childSize {rect.Size / 2.0f};
     switch (i) {
-    case 0: return {origin, childSize};                                               // North West
-    case 1: return {point_f {origin.X + childSize.Width, origin.Y}, childSize};       // Norst East
-    case 2: return {point_f {origin.X, origin.Y + childSize.Height}, childSize};      // South West
-    case 3: return {origin + point_f {childSize.Width, childSize.Height}, childSize}; // South East
+    case 0: return {origin, childSize};                                             // North West
+    case 1: return {point_f {origin.X + childSize.Width, origin.Y}, childSize};     // Norst East
+    case 2: return {point_f {origin.X, origin.Y + childSize.Height}, childSize};    // South West
+    case 3: return {origin + vec_f {childSize.Width, childSize.Height}, childSize}; // South East
     default:
         assert(false && "Invalid child index");
         return {};

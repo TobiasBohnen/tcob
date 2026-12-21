@@ -15,6 +15,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Signal.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/ui/StyleCollection.hpp"
 #include "tcob/gfx/ui/Transition.hpp"
@@ -86,7 +87,7 @@ public:
 
     auto name() const -> string const&;
 
-    auto form_offset() const -> point_f;
+    auto form_offset() const -> vec_f;
 
     auto content_bounds() const -> rect_f;
     auto hit_test_bounds() const -> rect_f;

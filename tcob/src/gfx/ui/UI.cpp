@@ -8,6 +8,7 @@
 #include <cassert>
 
 #include "tcob/core/Point.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/ui/Form.hpp"
 #include "tcob/gfx/ui/widgets/Widget.hpp"
@@ -107,31 +108,26 @@ namespace detail {
 
 auto screen_to_content(widget const& widget, point_i p) -> point_f
 {
-    return point_f {p} - (widget.content_bounds().Position + widget.form_offset() + widget.form().Bounds->Position);
+    return point_f {p} - ((widget.content_bounds().Position - point_f::Zero) + widget.form_offset() + (widget.form().Bounds->Position - point_f::Zero));
+}
+
+static auto local_delta(widget const& widget) -> vec_f
+{
+    if (auto* parent {widget.parent()}) {
+        return (parent->content_bounds().Position - point_f::Zero) + parent->form_offset() + (parent->form().Bounds->Position - point_f::Zero) - parent->scroll_offset();
+    }
+
+    return widget.form().Bounds->Position - point_f::Zero;
 }
 
 auto screen_to_local(widget const& widget, point_i p) -> point_f
 {
-    point_f delta {};
-    if (auto* parent {widget.parent()}) {
-        delta = parent->content_bounds().Position + parent->form_offset() + parent->form().Bounds->Position - parent->scroll_offset();
-    } else {
-        delta = widget.form().Bounds->Position;
-    }
-
-    return point_f {p} - delta;
+    return point_f {p} - local_delta(widget);
 }
 
 auto local_to_screen(widget const& widget, point_f p) -> point_f
 {
-    point_f delta {};
-    if (auto* parent {widget.parent()}) {
-        delta = parent->content_bounds().Position + parent->form_offset() + parent->form().Bounds->Position - parent->scroll_offset();
-    } else {
-        delta = widget.form().Bounds->Position;
-    }
-
-    return p + delta;
+    return p + local_delta(widget);
 }
 
 }

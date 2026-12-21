@@ -18,6 +18,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/Asset.hpp"
 #include "tcob/gfx/Geometry.hpp"
 #include "tcob/gfx/Gfx.hpp"
@@ -51,7 +52,7 @@ class TCOB_API tilemap_layer final : public non_copyable {
 
 public:
     prop<grid<tile_index_t>> Tiles;
-    prop<point_i>            Offset {point_i::Zero};
+    prop<vec_i>              Offset {vec_i::Zero};
     prop<bool>               Visible {true};
     prop<render_direction>   RenderDirection {render_direction::RightDown};
 
@@ -189,7 +190,7 @@ public:
     auto operator==(hexagonal_tile const& other) const -> bool = default;
 };
 
-enum hexagonal_top : u8 {
+enum class hexagonal_top : u8 {
     Pointy,
     Flat
 };

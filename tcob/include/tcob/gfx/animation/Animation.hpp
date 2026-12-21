@@ -11,10 +11,10 @@
 #include <vector>
 
 #include "tcob/core/AngleUnits.hpp"
-#include "tcob/core/Point.hpp"
 #include "tcob/core/Serialization.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/tweening/Tween.hpp"
 
 namespace tcob::gfx {
@@ -71,7 +71,7 @@ public:
         string       Name {};
         milliseconds Duration {};
 
-        point_f  Translation {};
+        vec_f    Translation {};
         radian_f Rotation {};
         size_f   Scale {1.0f, 1.0f};
 

@@ -10,6 +10,7 @@
 #include <span>
 
 #include "tcob/core/Point.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/ui/UI.hpp"
 #include "tcob/gfx/ui/widgets/Widget.hpp"
 
@@ -32,7 +33,7 @@ public:
     template <SubmitTarget Target>
     void submit(Target& target);
 
-    virtual auto scroll_offset() const -> point_f;
+    virtual auto scroll_offset() const -> vec_f;
 
 protected:
     explicit widget_container(init const& wi);

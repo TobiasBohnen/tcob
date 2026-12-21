@@ -24,6 +24,7 @@
 #include "tcob/core/Size.hpp"
 #include "tcob/core/StringUtils.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/Asset.hpp"
 #include "tcob/gfx/ColorGradient.hpp"
 #include "tcob/gfx/Font.hpp"
@@ -708,12 +709,12 @@ void canvas::wavy_line_to(point_f to, f32 amp, f32 freq, f32 phase)
 
     point_f const from {_cache->command_point()};
 
-    point_f const d {to - from};
-    f32 const     l {static_cast<f32>(d.length())};
+    vec_f const d {to - from};
+    f32 const   l {static_cast<f32>(d.length())};
     if (l < EPSILON) { return; }
 
-    point_f const unit {d.as_normalized()};
-    point_f const perp {unit.as_perpendicular()};
+    vec_f const unit {d.as_normalized()};
+    vec_f const perp {unit.as_perpendicular()};
 
     i32 const segCount {std::max(2, static_cast<i32>(l))};
     f32 const step {l / static_cast<f32>(segCount)};
@@ -1029,7 +1030,7 @@ void canvas::set_global_composite_blendfunc_separate(blend_func srcRGB, blend_fu
 
 ////////////////////////////////////////////////////////////
 
-void canvas::translate(point_f c)
+void canvas::translate(vec_f c)
 {
     _states->get().XForm.translate(c);
 }
@@ -1041,9 +1042,10 @@ void canvas::rotate(degree_f angle)
 
 void canvas::rotate_at(degree_f angle, point_f p)
 {
-    translate(p);
+    vec_f const offset {p - point_f::Zero};
+    translate(offset);
     rotate(angle);
-    translate(-p);
+    translate(-offset);
 }
 
 void canvas::scale(size_f scale)
@@ -1053,9 +1055,10 @@ void canvas::scale(size_f scale)
 
 void canvas::scale_at(size_f sc, point_f p)
 {
-    translate(p);
+    vec_f const offset {p - point_f::Zero};
+    translate(offset);
     scale(sc);
-    translate(-p);
+    translate(-offset);
 }
 
 void canvas::skew(degree_f angleX, degree_f angleY)
@@ -1065,9 +1068,10 @@ void canvas::skew(degree_f angleX, degree_f angleY)
 
 void canvas::skew_at(degree_f angleX, degree_f angleY, point_f p)
 {
-    translate(p);
+    vec_f const offset {p - point_f::Zero};
+    translate(offset);
     skew(angleX, angleY);
-    translate(-p);
+    translate(-offset);
 }
 
 void canvas::set_transform(transform const& xform)
@@ -1093,7 +1097,7 @@ void canvas::set_scissor(rect_f const& rect, bool transform)
 
     s.Scissor.XForm = transform::Identity;
 
-    s.Scissor.XForm.translate({x + (w * 0.5f), y + (h * 0.5f)});
+    s.Scissor.XForm.translate(vec_f {x + (w * 0.5f), y + (h * 0.5f)});
     if (transform) { s.Scissor.XForm = s.XForm * s.Scissor.XForm; }
 
     s.Scissor.Extent = {w * 0.5f, h * 0.5f};
@@ -1193,7 +1197,7 @@ void canvas::decompose_text(utf8_string_view text, rect_f const& rect)
     cb.ConicTo = [this, &cb](point_f p0, point_f p1) { quad_bezier_to(p0 + cb.Offset, p1 + cb.Offset); };
     cb.CubicTo = [this, &cb](point_f p0, point_f p1, point_f p2) { cubic_bezier_to(p0 + cb.Offset, p1 + cb.Offset, p2 + cb.Offset); };
 
-    point_f     offset {rect.Position};
+    vec_f       offset {rect.Position.X, rect.Position.Y};
     auto const& align {s.TextAlign};
     if (align.Horizontal != horizontal_alignment::Left || align.Vertical != vertical_alignment::Top) {
         auto const textSize {measure_text(rect.height(), text) + size_f {s.StrokeWidth, s.StrokeWidth}};

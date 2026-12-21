@@ -17,6 +17,7 @@
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Serialization.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob {
 
@@ -56,7 +57,7 @@ template <Arithmetic T>
 auto constexpr rect<T>::find_edge(degree_f angle) const -> point_f
 {
     point_f const c {center()};
-    point_f const dir {point_f::FromDirection(degree_d {angle})};
+    vec_f const   dir {vec_f::FromDirection(degree_d {angle})};
     f32 const     hw {Size.Width / 2.0f};
     f32 const     hh {Size.Height / 2.0f};
 
@@ -194,9 +195,9 @@ auto constexpr rect<T>::local_center() const -> point<center_type>
 
 template <Arithmetic T>
 template <Arithmetic U>
-void constexpr rect<T>::move_by(point<U> const& point)
+void constexpr rect<T>::move_by(vec<U> const& offset)
 {
-    Position += point;
+    Position += offset;
 }
 
 template <Arithmetic T>

@@ -17,6 +17,7 @@
 #include "tcob/core/Signal.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/Asset.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/Canvas.hpp"
@@ -47,7 +48,7 @@ public:
 
     asset_ptr<gfx::cursor> Cursor;
 
-    point_f TooltipOffset {point_f::Zero};
+    vec_f TooltipOffset {vec_f::Zero};
 
     auto name() const -> string const&;
     auto bounds() const -> rect_f override;

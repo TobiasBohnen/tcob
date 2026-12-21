@@ -10,9 +10,9 @@
 #include <optional>
 #include <span>
 
-#include "tcob/core/Point.hpp"
 #include "tcob/core/Property.hpp"
 #include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/ui/Layout.hpp"
 #include "tcob/gfx/ui/Style.hpp"
@@ -53,7 +53,7 @@ public:
 
     void clear();
 
-    auto scroll_offset() const -> point_f override;
+    auto scroll_offset() const -> vec_f override;
 
 protected:
     void on_prepare_redraw() override;
@@ -90,7 +90,7 @@ private:
     scrollbar               _hScrollbar;
     bool                    _overScrollBars {false};
 
-    std::optional<point_f>     _dragStart;
+    std::optional<vec_f>       _dragStart;
     std::optional<cursor_mode> _dragMode;
 
     panel::style _style;

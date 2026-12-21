@@ -7,6 +7,7 @@
 #include "tcob/tcob_config.hpp"
 
 #include "tcob/core/Point.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/gfx/ui/UI.hpp"
 
@@ -24,13 +25,13 @@ struct keyboard_event {
 
 struct mouse_button_event {
     widget*                           Sender {nullptr};
-    point_i                           RelativePosition {point_i::Zero};
+    vec_i                             RelativePosition {vec_i::Zero};
     input::mouse::button_event const& Event;
 };
 
 struct mouse_motion_event {
     widget*                           Sender {nullptr};
-    point_i                           RelativePosition {point_i::Zero};
+    vec_i                             RelativePosition {vec_i::Zero};
     input::mouse::motion_event const& Event;
 };
 

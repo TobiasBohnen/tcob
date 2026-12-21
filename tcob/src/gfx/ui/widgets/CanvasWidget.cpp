@@ -13,6 +13,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/Canvas.hpp"
 #include "tcob/gfx/Font.hpp"
 #include "tcob/gfx/Gfx.hpp"
@@ -216,7 +217,7 @@ void canvas_widget::path_2d(path2d const& path)
     _commands.emplace_back([=](canvas& canvas) { canvas.path_2d(path); });
 }
 
-void canvas_widget::translate(point_f c)
+void canvas_widget::translate(vec_f c)
 {
     _commands.emplace_back([=](canvas& canvas) { canvas.translate(c); });
 }
@@ -325,7 +326,7 @@ void canvas_widget::on_draw(widget_painter& painter)
     auto  guard {gfx::scoped_canvas_state {canvas}};
 
     canvas.set_scissor(Bounds);
-    canvas.translate(Bounds->Position);
+    canvas.translate(Bounds->Position - point_f::Zero);
     for (auto const& command : _commands) { command(canvas); }
 }
 

@@ -24,6 +24,7 @@
 #include "tcob/core/Serialization.hpp"
 #include "tcob/core/Signal.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/Asset.hpp"
 #include "tcob/gfx/Gfx.hpp"
 #include "tcob/gfx/Polygon.hpp"
@@ -53,7 +54,7 @@ struct decompose_callbacks {
     std::function<void(point_f, point_f)>          ConicTo;
     std::function<void(point_f, point_f, point_f)> CubicTo;
     std::function<void()>                          GlyphEnd;
-    point_f                                        Offset {};
+    vec_f                                          Offset {};
 };
 
 struct decompose_move {
@@ -126,9 +127,9 @@ public:
     auto info() const -> information const&;
     auto texture() const -> asset_ptr<gfx::texture>;
 
-    auto load [[nodiscard]] (path const& filename, u32 size) noexcept -> bool;
-    auto load [[nodiscard]] (io::istream& stream, u32 size) noexcept -> bool;
-    auto load [[nodiscard]] (std::span<std::byte const> fontData, u32 size) noexcept -> bool;
+    auto load [[nodiscard]](path const& filename, u32 size) noexcept -> bool;
+    auto load [[nodiscard]](io::istream& stream, u32 size) noexcept -> bool;
+    auto load [[nodiscard]](std::span<std::byte const> fontData, u32 size) noexcept -> bool;
 
     auto shape_text(utf8_string_view text, bool kerning) -> std::vector<glyph>;
     void decompose_text(utf8_string_view text, bool kerning, decompose_callbacks& funcs);

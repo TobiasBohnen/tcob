@@ -14,6 +14,7 @@
 #include "tcob/core/Grid.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::ai::pathfinding {
 
@@ -30,13 +31,13 @@ namespace detail {
 
     auto neighbors(bool allowDiagonal, size_i gridSize, point_i pos) -> neighbor_list
     {
-        static constexpr std::array<point_i, 4> orthogonalDirections {{
+        static constexpr std::array<vec_i, 4> orthogonalDirections {{
             {0, 1},
             {1, 0},
             {0, -1},
             {-1, 0},
         }};
-        static constexpr std::array<point_i, 4> diagonalDirections {{
+        static constexpr std::array<vec_i, 4> diagonalDirections {{
             {1, 1},
             {-1, -1},
             {1, -1},
@@ -45,14 +46,14 @@ namespace detail {
 
         neighbor_list retValue;
         for (auto const& dir : orthogonalDirections) {
-            point_i const neighbor {pos.X + dir.X, pos.Y + dir.Y};
+            point_i const neighbor {pos + dir};
             if (neighbor.X >= 0 && neighbor.X < gridSize.Width && neighbor.Y >= 0 && neighbor.Y < gridSize.Height) {
                 retValue.Data[retValue.Count++] = neighbor;
             }
         }
         if (allowDiagonal) {
             for (auto const& dir : diagonalDirections) {
-                point_i const neighbor {pos.X + dir.X, pos.Y + dir.Y};
+                point_i const neighbor {pos + dir};
                 if (neighbor.X >= 0 && neighbor.X < gridSize.Width && neighbor.Y >= 0 && neighbor.Y < gridSize.Height) {
                     retValue.Data[retValue.Count++] = neighbor;
                 }
@@ -243,7 +244,7 @@ flow_field::flow_field(bool allowDiagonal)
 {
 }
 
-auto flow_field::direction(point_i from) const -> point_i
+auto flow_field::direction(point_i from) const -> vec_i
 {
     if (!_flow.size().contains(from)) { return INVALID_DIR; }
     return _flow[from];
@@ -255,8 +256,10 @@ auto flow_field::path(point_i from) const -> std::vector<point_i>
     point_i              cur {from};
 
     while (cur != _finish) {
-        point_i const n {cur + direction(cur)};
-        if (n == INVALID_DIR || n.X < 0 || n.Y < 0) { return {}; }
+        vec_i const dir {direction(cur)};
+        if (dir == INVALID_DIR) { return {}; }
+        point_i const n {cur + dir};
+        if (n.X < 0 || n.Y < 0) { return {}; }
         retValue.push_back(n);
         cur = n;
     }

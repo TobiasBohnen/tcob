@@ -512,7 +512,7 @@ void node_graph_view::on_mouse_drag(input::mouse::motion_event const& ev)
 
     if (_drag) {
         rect_f const  bounds {content_bounds()};
-        point_f const newPos {mp - _drag->Offset - bounds.top_left()};
+        point_f const newPos {mp - _drag->Offset - (bounds.top_left() - point_f::Zero)};
         _nodePos[_drag->NodeID] = {(newPos.X - _pan.X) / (bounds.width() * _zoom), (newPos.Y - _pan.Y) / (bounds.height() * _zoom)};
         queue_redraw();
         ev.Handled = true;
@@ -763,5 +763,4 @@ auto node_graph_view::try_param_hit(point_f mp) -> bool
 }
 
 auto node_graph_view::get_port_color(u32 type) const -> color { return _style.PortColors.contains(type) ? _style.PortColors.at(type) : colors::Black; }
-
 }

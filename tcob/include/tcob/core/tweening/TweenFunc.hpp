@@ -13,6 +13,7 @@
 
 #include "tcob/core/AngleUnits.hpp"
 #include "tcob/core/Point.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob::tween_funcs {
 ////////////////////////////////////////////////////////////
@@ -296,7 +297,7 @@ public:
 
 class circular_motion final {
 public:
-    using type = point_f;
+    using type = vec_f;
 
     degree_f Start {};
     degree_f End {};

@@ -14,6 +14,7 @@
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Size.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/assets/Asset.hpp"
 #include "tcob/gfx/Geometry.hpp"
 #include "tcob/gfx/Gfx.hpp"
@@ -32,7 +33,7 @@ public:
     prop_fn<point_i>          Position;
     prop<string>              ActiveMode;
 
-    void add_mode(string const& name, point_i hotspot = point_i::Zero);
+    void add_mode(string const& name, vec_i hotspot = vec_i::Zero);
     auto has_mode(string const& name) const -> bool;
 
     auto bounds() const -> rect_i;
@@ -47,7 +48,7 @@ protected:
 
 private:
     struct cursor_mode {
-        point_i Hotspot {point_i::Zero};
+        vec_i Hotspot {vec_i::Zero};
     };
 
     std::unordered_map<string, cursor_mode> _modes {};

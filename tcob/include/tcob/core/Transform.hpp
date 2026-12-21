@@ -11,6 +11,7 @@
 #include "tcob/core/AngleUnits.hpp"
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Size.hpp"
+#include "tcob/core/Vector.hpp"
 
 namespace tcob {
 ////////////////////////////////////////////////////////////
@@ -28,6 +29,7 @@ public:
     void constexpr to_identity();
 
     void constexpr translate(point_f offset);
+    void constexpr translate(vec_f offset);
 
     void rotate(radian_f angle);
     void rotate_at(radian_f angle, point_f center);

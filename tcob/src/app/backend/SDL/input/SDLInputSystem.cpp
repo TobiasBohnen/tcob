@@ -12,6 +12,7 @@
 
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Signal.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/input/Input.hpp"
 #include "tcob/core/input/Input_Codes.hpp"
 
@@ -266,7 +267,7 @@ void sdl_input_system::process_events(void* ev)
     case SDL_EVENT_MOUSE_WHEEL: {
         sdl_mouse::wheel_event const event {
             .Mouse    = _mouse.get(),
-            .Scroll   = sev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? point_f {-sev->wheel.x, -sev->wheel.y} : point_f {sev->wheel.x, sev->wheel.y},
+            .Scroll   = sev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? vec_f {-sev->wheel.x, -sev->wheel.y} : vec_f {sev->wheel.x, sev->wheel.y},
             .Position = {static_cast<i32>(sev->wheel.mouse_x), static_cast<i32>(sev->wheel.mouse_y)}};
         emit_signal(MouseWheel, event);
         InputMode = mode::KeyboardMouse;

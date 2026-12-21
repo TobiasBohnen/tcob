@@ -15,6 +15,7 @@
 #include "tcob/core/Property.hpp"
 #include "tcob/core/Rect.hpp"
 #include "tcob/core/Serialization.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/physics/B2DShape.hpp"
 #include "tcob/physics/Physics.hpp"
 
@@ -56,7 +57,7 @@ public:
         body_type Type {body_type::Static};
 
         /// The initial linear velocity of the body's origin. Typically in meters per second.
-        point_f LinearVelocity {point_f::Zero};
+        vec_f LinearVelocity {vec_f::Zero};
 
         /// The initial angular velocity of the body. Radians per second.
         radian_f AngularVelocity {0.0f};
@@ -109,7 +110,7 @@ public:
     ~body();
 
     prop_fn<body_type>      Type;
-    prop_fn<point_f>        LinearVelocity;
+    prop_fn<vec_f>          LinearVelocity;
     prop_fn<radian_f>       AngularVelocity;
     prop_fn<f32>            LinearDamping;
     prop_fn<f32>            AngularDamping;

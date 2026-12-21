@@ -9,6 +9,7 @@
 
 #include "tcob/core/Point.hpp"
 #include "tcob/core/Rect.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/gfx/ui/UI.hpp"
 #include "tcob/gfx/ui/WidgetPainter.hpp"
 #include "tcob/gfx/ui/component/StyleElements.hpp"
@@ -112,7 +113,7 @@ void scrollbar::mouse_down(widget const& widget, point_i mp)
 
 void scrollbar::mouse_up(widget const& widget, point_i mp)
 {
-    _dragOffset = point_f::Zero;
+    _dragOffset = vec_f::Zero;
     _isDragging = false;
 
     auto const pos {screen_to_local(widget, mp)};
@@ -122,7 +123,7 @@ void scrollbar::mouse_up(widget const& widget, point_i mp)
 
 void scrollbar::mouse_leave()
 {
-    _dragOffset = point_f::Zero;
+    _dragOffset = vec_f::Zero;
     _isDragging = false;
 
     _overThumb = false;

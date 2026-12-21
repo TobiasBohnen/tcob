@@ -317,11 +317,10 @@ inline auto bezier_curve::operator()(f64 t) const -> type
 {
     std::vector<type> points {ControlPoints};
     usize             numPoints(ControlPoints.size());
-    f32 const         oneMinusT {1.0f - static_cast<f32>(t)};
 
     while (numPoints > 1) {
         for (usize i {0}; i < numPoints - 1; ++i) {
-            points[i] = (points[i] * oneMinusT) + (points[i + 1] * t);
+            points[i] = type::Lerp(points[i], points[i + 1], t);
         }
         --numPoints;
     }
@@ -361,7 +360,7 @@ inline auto catmull_rom::operator()(f64 t) const -> type
 
 inline auto circular_motion::operator()(f64 t) const -> type
 {
-    return point_f::FromDirection(degree_f::Lerp(Start, End, t));
+    return vec_f::FromDirection(degree_f::Lerp(Start, End, t));
 }
 
 ////////////////////////////////////////////////////////////

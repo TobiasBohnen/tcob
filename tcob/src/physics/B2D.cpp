@@ -23,6 +23,7 @@
 #include "tcob/core/ServiceLocator.hpp"
 #include "tcob/core/StringUtils.hpp"
 #include "tcob/core/TaskManager.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/physics/B2DBody.hpp"
 #include "tcob/physics/B2DDebugDraw.hpp"
 #include "tcob/physics/B2DJoint.hpp"
@@ -33,10 +34,19 @@
 namespace tcob::physics::detail {
 static auto to_b2Vec2(point_f val) -> b2Vec2
 {
-    return {val.X, val.Y};
+    return {.x = val.X, .y = val.Y};
+}
+
+static auto to_b2Vec2(vec_f val) -> b2Vec2
+{
+    return {.x = val.X, .y = val.Y};
 }
 
 static auto to_point_f(b2Vec2 val) -> point_f
+{
+    return {val.x, val.y};
+}
+static auto to_vec_f(b2Vec2 val) -> vec_f
 {
     return {val.x, val.y};
 }
@@ -292,12 +302,12 @@ void b2d_body::set_type(body_type type) const
     }
 }
 
-auto b2d_body::get_linear_velocity() const -> point_f
+auto b2d_body::get_linear_velocity() const -> vec_f
 {
-    return to_point_f(b2Body_GetLinearVelocity(ID));
+    return to_vec_f(b2Body_GetLinearVelocity(ID));
 }
 
-void b2d_body::set_linear_velocity(point_f value) const
+void b2d_body::set_linear_velocity(vec_f value) const
 {
     b2Body_SetLinearVelocity(ID, to_b2Vec2(value));
 }

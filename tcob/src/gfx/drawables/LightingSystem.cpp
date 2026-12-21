@@ -21,6 +21,7 @@
 #include "tcob/core/ServiceLocator.hpp"
 #include "tcob/core/TaskManager.hpp"
 #include "tcob/core/Transform.hpp"
+#include "tcob/core/Vector.hpp"
 #include "tcob/core/spatial/Quadtree.hpp"
 #include "tcob/gfx/Geometry.hpp"
 #include "tcob/gfx/Gfx.hpp"
@@ -204,7 +205,7 @@ void lighting_system::cast_ray(light_source& light, f32 lightRange)
 
                         if (limitRange && distance > lightRange) {
                             // move out-of-range points into range
-                            point_d const direction {(point - lightPosition).as_normalized()};
+                            vec_d const direction {(point - lightPosition).as_normalized()};
                             nearestPoint.Point    = lightPosition + direction * lightRange;
                             nearestPoint.Distance = lightRange;
                             nearestPoint.Caster   = nullptr;
